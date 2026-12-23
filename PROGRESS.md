@@ -6,7 +6,8 @@
 - Target branch: main
 - Original head: 6e80f5a6a5b10e6907ce0ba694c4ec0f0d8638b5
 - Backup branch: backup-before-agent at the original head.
-- Previous refinement commit: 6827db19bad9a55bcd3da53bce7e56c4d954a02e.
+- Latest application refinement commit: b4b7061d98efd79aee3af3d3d8315aa9544b818f.
+- Latest application CI run: 51229997704 (passed on Python 3.11, 3.12, and 3.13).
 - Backup tag: not created; tag creation is not exposed by the available GitHub interface.
 
 ## Completed refinements
@@ -17,7 +18,7 @@
 - [x] Return sanitized JSON for unsupported HTTP methods and strictly match incident detail routes.
 - [x] Prevent duplicate form submissions during write operations.
 - [x] Preserve a truthful success message if a write succeeds but refreshing the dashboard fails.
-- [x] Add multi-unit dispatch regression coverage; resolving remains blocked until every active dispatch ends.
+- [x] Add multi-unit dispatch regression coverage; resolution remains blocked until every active dispatch ends.
 - [x] Add API route regression coverage.
 - [x] Run compile checks, 26 unit/integration tests, and JavaScript syntax validation locally.
 
@@ -25,9 +26,10 @@
 
 - Local Python: 3.13.5.
 - Local tests: 26 passed.
-- Local JavaScript syntax: passed with Node.js.
-- Previous GitHub Actions commits passed across Python 3.11, 3.12, and 3.13; the current refinement commit's CI result is being checked.
-- Fresh clone remains blocked by outbound DNS/network access in this runtime.
+- Local JavaScript syntax: passed with Node.js 22.16.0.
+- GitHub Actions run 51229997704: all jobs passed on Python 3.11, 3.12, and 3.13.
+- Previous implementation and refinement CI runs also passed on all three Python versions.
+- Fresh clone verification remains blocked by outbound DNS/network access in this runtime.
 
 ## Safety boundary
 
