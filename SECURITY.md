@@ -1,0 +1,21 @@
+# Security policy and deployment boundary
+
+## Intended use
+OPUS is a local development demonstrator. Use synthetic, non-identifying records only. Do not enter personal information, protected case information, evidence, intelligence holdings, credentials, or live operational details.
+
+## Current safeguards
+- HTTP binds only to loopback addresses.
+- The API rejects oversized and non-JSON request bodies.
+- Inputs are bounded and validated against explicit workflow states.
+- SQLite statements are parameterized and dispatch assignment is transactional.
+- Application audit events are append-only through database triggers.
+- Dashboard values are rendered as text, with a restrictive content security policy.
+- No external JavaScript, CSS, fonts, or runtime packages are loaded.
+
+## Important limitations
+This demonstrator has no authentication, authorization, multi-tenant isolation, TLS, encryption at rest, encrypted backups, external tamper-evident audit service, retention workflow, or tested incident response process. SQLite triggers do not protect against a privileged database-file operator. The local database is plaintext. The API is not safe to expose to a LAN, the public internet, or a reverse proxy.
+
+## Before real deployment
+Require an agency-approved identity provider, least-privilege access control, network segmentation, TLS, encryption and key management, protected backups, external immutable audit storage, data retention, privacy/legal review, accessibility validation, penetration testing, load testing, disaster recovery, operator training, and formal agency acceptance.
+
+Do not use this project for live police operations or real personal/case data.

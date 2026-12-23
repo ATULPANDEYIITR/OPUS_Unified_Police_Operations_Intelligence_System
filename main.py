@@ -1,10 +1,6 @@
-"""
-OPUS_Unified_Police_Operations_Intelligence_System
-"""
+"""Compatibility entry point for the OPUS local dashboard."""
 
-def main():
-    print("Project initialized successfully.")
-
+from opus.server import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

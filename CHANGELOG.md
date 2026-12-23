@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to OPUS are documented here.
+
+## [0.1.0] - 2026-12-23
+
+### Added
+- Synthetic incident intake, controlled status transitions, and operational unit roster.
+- Human-directed dispatch lifecycle with atomic assignment, cancellation, and unit release.
+- SQLite persistence, parameterized statements, transactional updates, and append-only application audit events.
+- Loopback-only JSON API and responsive browser dashboard without third-party runtime dependencies.
+- Unit, HTTP integration, and concurrency tests.
+- GitHub Actions CI for Python 3.11, 3.12, and 3.13.
+- Setup, security, architecture, configuration, and troubleshooting documentation.
+
+### Changed
+- Replaced the initialization-only entry point with a usable local application.
+- Removed the unused C++ hello-world and CMake scaffold in favour of one supported Python runtime.
+
+### Safety
+- Clearly marked the application as a synthetic-data demonstrator, not a live police platform.

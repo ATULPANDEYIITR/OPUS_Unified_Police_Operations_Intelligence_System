@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light"><meta name="description" content="Local incident and unit coordination demonstrator.">
+  <title>OPUS | Operations Console</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar"><div class="brand-mark" aria-hidden="true">O</div><div class="brand-copy"><p class="eyebrow">Unified Police Operations</p><h1>OPUS <span>Operations Console</span></h1></div><div class="topbar-status"><span class="status-dot"></span> Local workspace</div></header>
+  <main id="main-content" class="page-shell">
+    <section class="notice" aria-label="Demo data warning"><strong>Demonstration environment</strong><span>Use synthetic information only. Do not enter names, personal data, case evidence, or live operational details.</span></section>
+    <section class="intro-row"><div><p class="eyebrow">Situational overview</p><h2>Operations at a glance</h2><p class="muted">A human-directed workspace for incident recording and unit coordination.</p></div><button class="button button-secondary" id="refresh-button" type="button">Refresh data</button></section>
+    <section class="metrics-grid" aria-label="Operational summary">
+      <article class="metric-card"><span>Open incidents</span><strong id="metric-open">0</strong><small>Reported + acknowledged</small></article>
+      <article class="metric-card"><span>Dispatched</span><strong id="metric-dispatched">0</strong><small>Human-assigned incidents</small></article>
+      <article class="metric-card"><span>Available units</span><strong id="metric-available">0</strong><small>Ready for assignment</small></article>
+      <article class="metric-card"><span>Units assigned</span><strong id="metric-assigned">0</strong><small>Active dispatches</small></article>
+    </section>
+    <div id="app-message" class="message" role="status" aria-live="polite" hidden></div>
+    <section class="workspace-grid">
+      <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Intake</p><h2>Record an incident</h2></div><span class="panel-index">01</span></div>
+        <form id="incident-form" class="form-grid">
+          <label>Incident category<input name="kind" maxlength="80" required placeholder="e.g. Traffic collision"></label>
+          <label>Severity<select name="severity" required><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+          <label class="full-width">Location reference<input name="location" maxlength="200" required placeholder="Use a synthetic or non-identifying reference"></label>
+          <label class="full-width">Brief description<textarea name="description" maxlength="2000" rows="3" required placeholder="Describe the event without personal information"></textarea></label>
+          <div class="form-actions full-width"><button class="button button-primary" type="submit">Save incident</button></div>
+        </form>
+      </article>
+      <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Resources</p><h2>Register a unit</h2></div><span class="panel-index">02</span></div>
+        <form id="unit-form" class="form-grid">
+          <label>Unit identifier<input name="name" maxlength="80" required placeholder="e.g. PATROL-01"></label>
+          <label>Unit type<select name="unit_type" required><option value="patrol">Patrol</option><option value="traffic">Traffic</option><option value="investigation">Investigation</option><option value="command">Command</option><option value="support">Support</option></select></label>
+          <p class="helper full-width">Use a non-personal unit label. Personnel records are outside this demonstrator's scope.</p>
+          <div class="form-actions full-width"><button class="button button-primary" type="submit">Register unit</button></div>
+        </form>
+      </article>
+    </section>
+    <section class="panel dispatch-panel"><div class="panel-heading"><div><p class="eyebrow">Manual coordination</p><h2>Assign an available unit</h2></div><span class="panel-index">03</span></div>
+      <form id="dispatch-form" class="dispatch-form">
+        <label>Incident<select id="dispatch-incident" name="incident_id" required><option value="">Select acknowledged incident</option></select></label>
+        <label>Available unit<select id="dispatch-unit" name="unit_id" required><option value="">Select available unit</option></select></label>
+        <label>Dispatch note (optional)<input name="notes" maxlength="500" placeholder="Note without personal data"></label>
+        <button class="button button-primary" type="submit">Create dispatch</button>
+      </form>
+    </section>
+    <section class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Incident register</p><h2>Recent incidents</h2></div><span class="panel-index">04</span></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Next action</th></tr></thead><tbody id="incident-rows"><tr><td colspan="5" class="empty-state">No incidents recorded.</td></tr></tbody></table></div>
+    </section>
+    <section class="lower-grid">
+      <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Resource status</p><h2>Units</h2></div><span class="panel-index">05</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="unit-rows"><tr><td colspan="4" class="empty-state">No units registered.</td></tr></tbody></table></div></article>
+      <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Field activity</p><h2>Dispatches</h2></div><span class="panel-index">06</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Incident</th><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="dispatch-rows"><tr><td colspan="4" class="empty-state">No dispatches recorded.</td></tr></tbody></table></div></article>
+    </section>
+    <section class="panel audit-panel"><div class="panel-heading"><div><p class="eyebrow">Accountability</p><h2>Recent audit events</h2></div><span class="panel-index">07</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Action</th><th scope="col">Record type</th><th scope="col">Record ID</th></tr></thead><tbody id="audit-rows"><tr><td colspan="4" class="empty-state">No audit events.</td></tr></tbody></table></div><p class="helper">Audit entries are append-only in the application database. This is not tamper-proof external audit storage.</p></section>
+  </main>
+  <footer class="footer"><span>OPUS · Local demonstrator · Synthetic data only</span><span>Human decision-making remains mandatory.</span></footer>
+</body>
+</html>

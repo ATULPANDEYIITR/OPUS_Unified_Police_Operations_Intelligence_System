@@ -1,0 +1,120 @@
+"""HTTP API integration tests using the standard library."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from opus.server import create_server
+from opus.store import OPUSStore
+
+
+class OPUSHTTPTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        store = OPUSStore(Path(self.temp_dir.name) / "http.sqlite3")
+        self.server = create_server(store, "127.0.0.1", 0)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=5)
+        self.temp_dir.cleanup()
+
+    def call(self, path, method="GET", payload=None, content_type="application/json"):
+        data = None if payload is None else json.dumps(payload).encode("utf-8")
+        request = Request(self.base + path, data=data, method=method)
+        if data is not None: request.add_header("Content-Type", content_type)
+        try:
+            with urlopen(request, timeout=5) as response:
+                return response.status, response.headers, json.loads(response.read())
+        except HTTPError as error:
+            return error.code, error.headers, json.loads(error.read())
+
+    def test_health_and_security_headers(self):
+        status, headers, body = self.call("/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+
+    def test_dashboard_assets_are_served(self):
+        with urlopen(self.base + "/", timeout=5) as response:
+            html = response.read().decode("utf-8")
+            self.assertEqual(response.status, 200)
+            self.assertIn("Demonstration environment", html)
+
+    def test_incident_and_unit_dispatch_flow(self):
+        status, _, incident = self.call("/api/incidents", "POST", {
+            "kind":"Synthetic event", "severity":"low",
+            "description":"Generated test data.", "location":"TEST-ZONE-1",
+        })
+        self.assertEqual(status, 201)
+        status, _, unit = self.call("/api/units", "POST", {"name":"UNIT-HTTP-1", "unit_type":"patrol"})
+        self.assertEqual(status, 201)
+        status, _, acknowledged = self.call(
+            f"/api/incidents/{incident['id']}/status", "PATCH", {"status":"acknowledged"}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(acknowledged["status"], "acknowledged")
+        status, _, dispatch = self.call(
+            f"/api/incidents/{incident['id']}/dispatch", "POST", {"unit_id":unit["id"]}
+        )
+        self.assertEqual(status, 201)
+        status, _, summary = self.call("/api/summary")
+        self.assertEqual(status, 200)
+        self.assertEqual(summary["incidents"]["dispatched"], 1)
+        self.assertEqual(summary["units"]["assigned"], 1)
+        self.assertEqual(dispatch["status"], "assigned")
+
+    def test_invalid_json_and_content_type_are_rejected(self):
+        status, _, body = self.call("/api/incidents", "POST", {"kind":"x"}, "text/plain")
+        self.assertEqual(status, 400)
+        self.assertIn("Content-Type", body["error"])
+
+    def test_malformed_json_is_rejected(self):
+        request = Request(self.base + "/api/incidents", data=b"{bad json", method="POST",
+                          headers={"Content-Type":"application/json"})
+        try:
+            urlopen(request, timeout=5)
+        except HTTPError as error:
+            self.assertEqual(error.code, 400)
+            self.assertIn("valid UTF-8 JSON", json.loads(error.read())["error"])
+        else:
+            self.fail("Malformed JSON unexpectedly succeeded")
+
+    def test_unknown_route_and_traversal_are_not_served(self):
+        self.assertEqual(self.call("/not-a-route")[0], 404)
+        self.assertEqual(self.call("/../../README.md")[0], 404)
+
+    def test_delete_is_disabled(self):
+        status, _, body = self.call("/api/incidents", "DELETE")
+        self.assertEqual(status, 405)
+        self.assertIn("Deletion is disabled", body["error"])
+
+    def test_oversized_request_body_is_rejected(self):
+        request = Request(self.base + "/api/incidents", data=b" " * (64 * 1024 + 1), method="POST",
+                          headers={"Content-Type":"application/json"})
+        try:
+            urlopen(request, timeout=5)
+        except HTTPError as error:
+            self.assertEqual(error.code, 413)
+            self.assertIn("must not exceed", json.loads(error.read())["error"])
+        else:
+            self.fail("Oversized request unexpectedly succeeded")
+
+    def test_remote_bind_is_rejected(self):
+        with self.assertRaises(ValueError):
+            create_server(OPUSStore(Path(self.temp_dir.name) / "remote.sqlite3"), "0.0.0.0", 8080)
+
+
+if __name__ == "__main__":
+    unittest.main()
