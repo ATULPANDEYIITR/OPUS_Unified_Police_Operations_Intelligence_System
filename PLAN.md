@@ -11,6 +11,9 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 - [x] Validate inputs and reject invalid workflow transitions.
 - [x] Provide a local-only JSON API and responsive dashboard.
 - [x] Add unit, concurrency, and HTTP integration tests.
+- [x] Prevent incident resolution while active dispatches remain and keep the dashboard action consistent.
+- [x] Reject Unicode control characters while allowing multiline descriptions.
+- [x] Sanitize unsupported HTTP method responses and prevent duplicate form submissions.
 - [x] Add CI and complete setup, configuration, security, and troubleshooting documentation.
 - [x] Restrict server binding to loopback because authentication and TLS are not implemented.
 - [ ] Complete independent security, privacy, accessibility, load, and operational validation before any live deployment.

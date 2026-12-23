@@ -19,6 +19,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Unit roster with `patrol`, `traffic`, `investigation`, `command`, and `support` categories.
 - Manual dispatch lifecycle: `assigned → en_route → on_scene → completed`, with cancellation before completion.
 - Atomic dispatch assignment to prevent the same unit being assigned to concurrent incidents.
+- Incident resolution is blocked until every active dispatch is completed or cancelled.
 - SQLite storage, parameterized SQL, database constraints, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - No third-party Python runtime dependencies or external browser assets.
@@ -129,7 +130,7 @@ python -m compileall -q opus tests main.py
 python -m unittest discover -s tests -v
 ```
 
-The tests cover domain validation, state transitions, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, API integration, oversized requests, and loopback-only binding.
+The tests cover domain validation (including Unicode control characters), state transitions, active-dispatch resolution guards, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods, API integration, oversized requests, and loopback-only binding.
 
 ## Architecture
 

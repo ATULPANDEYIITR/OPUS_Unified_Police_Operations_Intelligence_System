@@ -35,6 +35,18 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
     server: OPUSHTTPServer
     protocol_version = "HTTP/1.1"
 
+    def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+        """Return safe JSON for parser errors and unsupported HTTP methods."""
+        safe_messages = {
+            400: "Bad request.",
+            404: "Resource was not found.",
+            405: "Method is not allowed.",
+            413: "Request body is too large.",
+            414: "Request target is too long.",
+            501: "HTTP method is not supported.",
+        }
+        self._json(code, {"error": safe_messages.get(code, "Request could not be processed.")})
+
     def _send(self, status: int, body: bytes, content_type: str) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -114,7 +126,11 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
                     raise ValidationError("limit must be an integer between 1 and 500.")
                 self._json(200, {"items": store.list_audit_events(int(raw_limit))})
             elif parsed.path.startswith("/api/incidents/"):
-                self._json(200, store.get_incident(parsed.path.rsplit("/", 1)[-1]))
+                parts = parsed.path.strip("/").split("/")
+                if len(parts) != 3 or parts[0] != "api" or parts[1] != "incidents":
+                    self._json(404, {"error": "Resource was not found."})
+                else:
+                    self._json(200, store.get_incident(parts[2]))
             else:
                 self._json(404, {"error": "Resource was not found."})
         except Exception as error:

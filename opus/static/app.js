@@ -41,7 +41,7 @@ function nextDispatchAction(status) {
   const next = { assigned:"en_route", en_route:"on_scene", on_scene:"completed" };
   return next[status] || null;
 }
-function renderIncidents(items) {
+function renderIncidents(items, activeDispatchIncidentIds) {
   const body = byId("incident-rows"); body.replaceChildren();
   if (!items.length) {
     const row = body.insertRow(), cell = row.insertCell();
@@ -52,8 +52,13 @@ function renderIncidents(items) {
     row.insertCell().textContent = incident.kind; row.insertCell().textContent = incident.location;
     row.insertCell().append(pill(incident.severity)); row.insertCell().append(pill(incident.status));
     const cell = row.insertCell(), next = nextIncidentAction(incident.status);
-    if (next) cell.append(actionButton(next.replaceAll("_", " "), () => changeIncidentStatus(incident.id, next), incident.id));
-    else cell.textContent = "—";
+    if (incident.status === "dispatched" && activeDispatchIncidentIds.has(incident.id)) {
+      cell.textContent = "Complete or cancel dispatch first";
+    } else if (next) {
+      cell.append(actionButton(next.replaceAll("_", " "), () => changeIncidentStatus(incident.id, next), incident.id));
+    } else {
+      cell.textContent = "—";
+    }
   }
 }
 function renderUnits(items) {
@@ -111,7 +116,12 @@ async function refresh() {
   byId("metric-dispatched").textContent = String(summary.incidents.dispatched);
   byId("metric-available").textContent = String(summary.units.available);
   byId("metric-assigned").textContent = String(summary.units.assigned);
-  renderIncidents(incidents.items); renderUnits(units.items); renderDispatches(dispatches.items); renderAudit(audit.items);
+  const activeDispatchIncidentIds = new Set(
+    dispatches.items
+      .filter((dispatch) => ["assigned", "en_route", "on_scene"].includes(dispatch.status))
+      .map((dispatch) => dispatch.incident_id),
+  );
+  renderIncidents(incidents.items, activeDispatchIncidentIds); renderUnits(units.items); renderDispatches(dispatches.items); renderAudit(audit.items);
   fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
     "Select acknowledged incident", (item) => item.kind + " · " + item.location);
   fillSelect(byId("dispatch-unit"), units.items.filter((item) => item.status === "available"),
@@ -121,6 +131,23 @@ async function runAction(operation, successMessage) {
   try { await operation(); await refresh(); showMessage(successMessage); }
   catch (error) { showMessage(error.message, true); }
 }
+async function runFormAction(form, operation, successMessage) {
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (submitButton.disabled) return;
+  submitButton.disabled = true;
+  submitButton.setAttribute("aria-busy", "true");
+  try {
+    await operation();
+    await refresh();
+    showMessage(successMessage);
+  } catch (error) {
+    showMessage(error.message, true);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+  }
+}
+
 async function changeIncidentStatus(id, status) {
   await runAction(() => request("/api/incidents/" + encodeURIComponent(id) + "/status",
     { method:"PATCH", body:JSON.stringify({ status }) }), "Incident status updated to " + status + ".");
@@ -135,17 +162,21 @@ async function changeDispatchStatus(id, status) {
 }
 byId("incident-form").addEventListener("submit", async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form));
-  await runAction(async () => { await request("/api/incidents", { method:"POST", body:JSON.stringify(data) }); form.reset(); },
-    "Incident recorded.");
+  await runFormAction(form, async () => {
+    await request("/api/incidents", { method:"POST", body:JSON.stringify(data) });
+    form.reset();
+  }, "Incident recorded.");
 });
 byId("unit-form").addEventListener("submit", async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form));
-  await runAction(async () => { await request("/api/units", { method:"POST", body:JSON.stringify(data) }); form.reset(); },
-    "Unit registered.");
+  await runFormAction(form, async () => {
+    await request("/api/units", { method:"POST", body:JSON.stringify(data) });
+    form.reset();
+  }, "Unit registered.");
 });
 byId("dispatch-form").addEventListener("submit", async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form));
-  await runAction(async () => {
+  await runFormAction(form, async () => {
     await request("/api/incidents/" + encodeURIComponent(data.incident_id) + "/dispatch",
       { method:"POST", body:JSON.stringify({ unit_id:data.unit_id, notes:data.notes }) });
     form.reset();

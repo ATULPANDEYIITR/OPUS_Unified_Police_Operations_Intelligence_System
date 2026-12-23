@@ -44,6 +44,8 @@ class OPUSStoreTests(unittest.TestCase):
         with self.assertRaises(ValidationError): self.create_incident(severity="urgent")
         with self.assertRaises(ValidationError): self.create_incident(kind="   ")
         with self.assertRaises(ValidationError): self.create_unit(unit_type="surveillance")
+        with self.assertRaises(ValidationError): self.create_unit(name="UNIT-01\u0085BAD")
+        self.create_incident(description="First line\nSecond line")
 
     def test_incident_workflow_requires_valid_transition(self):
         incident = self.create_incident()
@@ -111,6 +113,17 @@ class OPUSStoreTests(unittest.TestCase):
         with self.assertRaises(NotFoundError):
             self.store.get_incident("00000000-0000-4000-8000-000000000000")
         with self.assertRaises(ValidationError): self.store.get_incident("not-a-uuid")
+
+    def test_incident_cannot_be_resolved_while_dispatch_is_active(self):
+        incident = self.create_incident()
+        self.store.update_incident_status(incident["id"], "acknowledged")
+        unit = self.create_unit()
+        dispatch = self.store.create_dispatch(incident_id=incident["id"], unit_id=unit["id"])
+        with self.assertRaises(ConflictError):
+            self.store.update_incident_status(incident["id"], "resolved")
+        self.store.update_dispatch_status(dispatch["id"], "cancelled")
+        resolved = self.store.update_incident_status(incident["id"], "resolved")
+        self.assertEqual(resolved["status"], "resolved")
 
     def test_two_concurrent_assignments_cannot_double_book_a_unit(self):
         unit = self.create_unit()

@@ -2,6 +2,18 @@
 
 All notable changes to OPUS are documented here.
 
+## [0.1.1] - 2026-12-23
+
+### Fixed
+- Prevent incident resolution while related dispatches are active.
+- Align the dashboard's next action with active dispatch state.
+- Reject Unicode control characters in normal text fields while allowing multiline descriptions.
+- Return sanitized JSON for unsupported HTTP methods and malformed request handling.
+
+### Improved
+- Prevent duplicate form submissions while create and dispatch operations are in progress.
+- Add regression coverage for dispatch/incident consistency and safe HTTP method handling.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 import uuid
 from typing import Iterable
 
@@ -29,15 +30,20 @@ DISPATCH_TRANSITIONS = {
 }
 
 
-def text_value(value: object, field: str, *, maximum: int, minimum: int = 1) -> str:
-    """Return normalized bounded text, rejecting control characters."""
+def text_value(
+    value: object, field: str, *, maximum: int, minimum: int = 1, allow_line_breaks: bool = False
+) -> str:
+    """Return normalized bounded text, rejecting Unicode control characters."""
     if not isinstance(value, str):
         raise ValidationError(f"{field} must be text.")
     normalized = value.strip()
     if not minimum <= len(normalized) <= maximum:
         raise ValidationError(f"{field} must contain between {minimum} and {maximum} characters.")
-    if any(ord(char) < 32 and char not in "\n\t" for char in normalized):
-        raise ValidationError(f"{field} contains unsupported control characters.")
+    for char in normalized:
+        is_control = unicodedata.category(char) == "Cc"
+        is_allowed_line_break = allow_line_breaks and char in "\n\t"
+        if is_control and not is_allowed_line_break:
+            raise ValidationError(f"{field} contains unsupported control characters.")
     return normalized
 
 

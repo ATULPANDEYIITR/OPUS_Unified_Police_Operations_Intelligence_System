@@ -130,7 +130,7 @@ class OPUSStore:
         values = (
             text_value(kind, "kind", maximum=80),
             choice_value(severity, "severity", INCIDENT_SEVERITIES),
-            text_value(description, "description", maximum=2000),
+            text_value(description, "description", maximum=2000, allow_line_breaks=True),
             text_value(location, "location", maximum=200),
         )
         identifier, timestamp = str(uuid.uuid4()), utc_now()
@@ -172,6 +172,17 @@ class OPUSStore:
             old_status = row["status"]
             if new_status not in INCIDENT_TRANSITIONS[old_status]:
                 raise ConflictError(f"Incident cannot move from {old_status} to {new_status}.")
+            if new_status in {"resolved", "closed"}:
+                active_dispatch = connection.execute(
+                    """SELECT 1 FROM dispatches
+                       WHERE incident_id = ? AND status IN ('assigned', 'en_route', 'on_scene')
+                       LIMIT 1""",
+                    (normalized,),
+                ).fetchone()
+                if active_dispatch is not None:
+                    raise ConflictError(
+                        "Active dispatches must be completed or cancelled before resolving an incident."
+                    )
             connection.execute("UPDATE incidents SET status = ?, updated_at = ? WHERE id = ?",
                                (new_status, timestamp, normalized))
             self._audit(connection, "incident.status_changed", "incident", normalized,

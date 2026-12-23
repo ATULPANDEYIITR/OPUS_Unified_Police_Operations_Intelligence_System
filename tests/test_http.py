@@ -75,6 +75,34 @@ class OPUSHTTPTests(unittest.TestCase):
         self.assertEqual(summary["units"]["assigned"], 1)
         self.assertEqual(dispatch["status"], "assigned")
 
+    def test_active_dispatch_must_end_before_incident_resolution(self):
+        _, _, incident = self.call("/api/incidents", "POST", {
+            "kind":"Synthetic event", "severity":"low",
+            "description":"Generated test data.", "location":"TEST-ZONE-2",
+        })
+        _, _, unit = self.call("/api/units", "POST", {"name":"UNIT-HTTP-2", "unit_type":"patrol"})
+        self.call(f"/api/incidents/{incident['id']}/status", "PATCH", {"status":"acknowledged"})
+        _, _, dispatch = self.call(
+            f"/api/incidents/{incident['id']}/dispatch", "POST", {"unit_id":unit["id"]}
+        )
+        status, _, body = self.call(
+            f"/api/incidents/{incident['id']}/status", "PATCH", {"status":"resolved"}
+        )
+        self.assertEqual(status, 409)
+        self.assertIn("Active dispatches", body["error"])
+        self.call(f"/api/dispatches/{dispatch['id']}/status", "PATCH", {"status":"cancelled"})
+        status, _, resolved = self.call(
+            f"/api/incidents/{incident['id']}/status", "PATCH", {"status":"resolved"}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(resolved["status"], "resolved")
+
+    def test_unsupported_http_methods_return_safe_json(self):
+        status, headers, body = self.call("/api/health", "TRACE")
+        self.assertEqual(status, 501)
+        self.assertEqual(body["error"], "HTTP method is not supported.")
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+
     def test_invalid_json_and_content_type_are_rejected(self):
         status, _, body = self.call("/api/incidents", "POST", {"kind":"x"}, "text/plain")
         self.assertEqual(status, 400)
