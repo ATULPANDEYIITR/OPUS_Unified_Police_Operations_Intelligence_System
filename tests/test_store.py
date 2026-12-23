@@ -82,6 +82,47 @@ class OPUSStoreTests(unittest.TestCase):
     def test_in_memory_database_is_rejected_explicitly(self):
         with self.assertRaises(ValueError): OPUSStore(":memory:")
 
+    def test_schema_v1_is_migrated_with_active_unit_unique_index(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            connection.execute("DROP INDEX idx_dispatches_one_active_per_unit")
+            connection.execute("PRAGMA user_version = 1")
+
+        self.store.initialize()
+
+        with sqlite3.connect(self.store.database_path) as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            indexes = connection.execute("PRAGMA index_list(dispatches)").fetchall()
+        active_index = next(index for index in indexes if index[1] == "idx_dispatches_one_active_per_unit")
+        self.assertEqual(version, 2)
+        self.assertEqual(active_index[2], 1, "active-unit index must be unique")
+        self.assertEqual(active_index[4], 1, "active-unit index must be partial")
+
+    def test_database_index_blocks_a_unit_from_two_active_dispatches(self):
+        first_incident = self.create_incident(kind="First event")
+        second_incident = self.create_incident(kind="Second event")
+        for incident in (first_incident, second_incident):
+            self.store.update_incident_status(incident["id"], "acknowledged")
+        unit = self.create_unit()
+        first_dispatch = self.store.create_dispatch(
+            incident_id=first_incident["id"], unit_id=unit["id"]
+        )
+
+        # Simulate stale/corrupt unit availability to prove the database index
+        # independently protects the one-active-assignment invariant.
+        with sqlite3.connect(self.store.database_path) as connection:
+            connection.execute("UPDATE units SET status = 'available' WHERE id = ?", (unit["id"],))
+
+        with self.assertRaises(ConflictError):
+            self.store.create_dispatch(incident_id=second_incident["id"], unit_id=unit["id"])
+
+        with sqlite3.connect(self.store.database_path) as connection:
+            active_count = connection.execute(
+                "SELECT COUNT(*) FROM dispatches WHERE unit_id = ? AND status IN ('assigned', 'en_route', 'on_scene')",
+                (unit["id"],),
+            ).fetchone()[0]
+        self.assertEqual(active_count, 1)
+        self.assertEqual(self.store.get_dispatch(first_dispatch["id"])["status"], "assigned")
+
     def test_out_of_service_unit_cannot_be_dispatched(self):
         incident = self.create_incident()
         self.store.update_incident_status(incident["id"], "acknowledged")
@@ -140,6 +181,62 @@ class OPUSStoreTests(unittest.TestCase):
 
         self.store.update_dispatch_status(second["id"], "cancelled")
         self.assertEqual(self.store.update_incident_status(incident["id"], "resolved")["status"], "resolved")
+
+    def test_dispatch_assignment_and_resolution_race_preserves_consistency(self):
+        incident = self.create_incident()
+        self.store.update_incident_status(incident["id"], "acknowledged")
+        unit = self.create_unit()
+        barrier = threading.Barrier(2)
+        outcomes = []
+        unexpected_errors = []
+
+        def assign():
+            barrier.wait()
+            try:
+                self.store.create_dispatch(incident_id=incident["id"], unit_id=unit["id"])
+                outcomes.append("assigned")
+            except ConflictError:
+                outcomes.append("assignment_blocked")
+            except Exception as exc:
+                unexpected_errors.append(repr(exc))
+
+        def resolve():
+            barrier.wait()
+            try:
+                self.store.update_incident_status(incident["id"], "resolved")
+                outcomes.append("resolved")
+            except ConflictError:
+                outcomes.append("resolution_blocked")
+            except Exception as exc:
+                unexpected_errors.append(repr(exc))
+
+        threads = [threading.Thread(target=assign), threading.Thread(target=resolve)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        self.assertFalse(any(thread.is_alive() for thread in threads), "race test threads did not finish")
+        self.assertEqual(unexpected_errors, [])
+        if self.store.get_incident(incident["id"])["status"] == "dispatched":
+            self.assertCountEqual(outcomes, ["assigned", "resolution_blocked"])
+        else:
+            self.assertCountEqual(outcomes, ["assignment_blocked", "resolved"])
+
+        active = [
+            dispatch for dispatch in self.store.list_dispatches()
+            if dispatch["incident_id"] == incident["id"]
+            and dispatch["status"] in {"assigned", "en_route", "on_scene"}
+        ]
+        current_incident = self.store.get_incident(incident["id"])
+        current_unit = self.store.get_unit(unit["id"])
+        if current_incident["status"] == "resolved":
+            self.assertEqual(active, [])
+            self.assertEqual(current_unit["status"], "available")
+        else:
+            self.assertEqual(current_incident["status"], "dispatched")
+            self.assertEqual(len(active), 1)
+            self.assertEqual(current_unit["status"], "assigned")
 
     def test_two_concurrent_assignments_cannot_double_book_a_unit(self):
         unit = self.create_unit()

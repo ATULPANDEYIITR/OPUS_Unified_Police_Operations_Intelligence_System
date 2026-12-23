@@ -21,7 +21,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Atomic dispatch assignment to prevent the same unit being assigned to concurrent incidents.
 - Incident resolution is blocked until every active dispatch is completed or cancelled.
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
-- SQLite storage, parameterized SQL, database constraints, and append-only application audit entries.
+- SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - No third-party Python runtime dependencies or external browser assets.
 
@@ -131,7 +131,7 @@ python -m compileall -q opus tests main.py
 python -m unittest discover -s tests -v
 ```
 
-The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, and loopback-only binding.
+The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, and loopback-only binding.
 
 ## Architecture
 

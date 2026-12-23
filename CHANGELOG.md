@@ -2,6 +2,19 @@
 
 All notable changes to OPUS are documented here.
 
+## [0.1.2] - 2026-12-23
+
+### Fixed
+
+- Enforce the one-active-dispatch-per-unit rule with a SQLite partial unique index, independent of application checks.
+- Translate active-assignment uniqueness violations into a safe workflow conflict.
+- Verify that concurrent dispatch assignment and incident resolution cannot both succeed.
+
+### Improved
+
+- Add an additive schema migration from database version 1 to version 2.
+- Add regression tests for database constraints, migration, and concurrent lifecycle transitions.
+
 ## [0.1.1] - 2026-12-23
 
 ### Fixed

@@ -11,6 +11,9 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 - [x] Validate inputs and reject invalid workflow transitions.
 - [x] Provide a local-only JSON API and responsive dashboard.
 - [x] Add unit, concurrency, and HTTP integration tests.
+- [x] Enforce one active dispatch per unit at both application and SQLite levels.
+- [x] Add an additive schema migration from version 1 to version 2.
+- [x] Add regression coverage for database integrity and dispatch/resolution races.
 - [x] Prevent incident resolution while active dispatches remain and keep the dashboard action consistent.
 - [x] Reject Unicode control characters while allowing multiline descriptions.
 - [x] Sanitize unsupported HTTP method responses and prevent duplicate form submissions.

@@ -16,7 +16,7 @@ from .validation import (
     INCIDENT_TRANSITIONS, UNIT_STATUSES, UNIT_TYPES, choice_value, record_id, text_value,
 )
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def utc_now() -> str:
@@ -101,6 +101,8 @@ class OPUSStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_incidents_status_created ON incidents(status, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_dispatches_incident_created ON dispatches(incident_id, created_at DESC);
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_dispatches_one_active_per_unit ON dispatches(unit_id)
+                    WHERE status IN ('assigned', 'en_route', 'on_scene');
                 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_events(created_at DESC);
                 CREATE TRIGGER IF NOT EXISTS audit_events_no_update
                 BEFORE UPDATE ON audit_events BEGIN
@@ -256,12 +258,15 @@ class OPUSStore:
                 raise NotFoundError("Unit was not found.")
             if unit["status"] != "available":
                 raise ConflictError("Only available units can be assigned.")
-            connection.execute(
-                """INSERT INTO dispatches
-                   (id, incident_id, unit_id, status, notes, created_at, updated_at)
-                   VALUES (?, ?, ?, 'assigned', ?, ?, ?)""",
-                (identifier, incident_key, unit_key, dispatch_notes, timestamp, timestamp),
-            )
+            try:
+                connection.execute(
+                    """INSERT INTO dispatches
+                       (id, incident_id, unit_id, status, notes, created_at, updated_at)
+                       VALUES (?, ?, ?, 'assigned', ?, ?, ?)""",
+                    (identifier, incident_key, unit_key, dispatch_notes, timestamp, timestamp),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ConflictError("The selected unit already has an active dispatch.") from exc
             connection.execute("UPDATE units SET status = 'assigned', updated_at = ? WHERE id = ?",
                                (timestamp, unit_key))
             if incident["status"] == "acknowledged":
