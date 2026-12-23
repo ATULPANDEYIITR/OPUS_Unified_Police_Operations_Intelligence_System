@@ -125,6 +125,22 @@ class OPUSStoreTests(unittest.TestCase):
         resolved = self.store.update_incident_status(incident["id"], "resolved")
         self.assertEqual(resolved["status"], "resolved")
 
+    def test_incident_waits_for_all_active_dispatches_before_resolution(self):
+        incident = self.create_incident()
+        self.store.update_incident_status(incident["id"], "acknowledged")
+        first_unit = self.create_unit(name="PATROL-01")
+        second_unit = self.create_unit(name="PATROL-02")
+        first = self.store.create_dispatch(incident_id=incident["id"], unit_id=first_unit["id"])
+        second = self.store.create_dispatch(incident_id=incident["id"], unit_id=second_unit["id"])
+
+        for status in ("en_route", "on_scene", "completed"):
+            self.store.update_dispatch_status(first["id"], status)
+        with self.assertRaises(ConflictError):
+            self.store.update_incident_status(incident["id"], "resolved")
+
+        self.store.update_dispatch_status(second["id"], "cancelled")
+        self.assertEqual(self.store.update_incident_status(incident["id"], "resolved")["status"], "resolved")
+
     def test_two_concurrent_assignments_cannot_double_book_a_unit(self):
         unit = self.create_unit()
         incidents = [self.create_incident(kind=f"Event {index}") for index in range(2)]

@@ -12,7 +12,8 @@ All notable changes to OPUS are documented here.
 
 ### Improved
 - Prevent duplicate form submissions while create and dispatch operations are in progress.
-- Add regression coverage for dispatch/incident consistency and safe HTTP method handling.
+- Add regression coverage for multi-unit dispatch consistency, strict resource routing, and safe HTTP method handling.
+- Preserve clear success feedback when a saved change is followed by a failed dashboard refresh.
 
 ## [0.1.0] - 2026-12-23
 

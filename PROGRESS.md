@@ -6,40 +6,40 @@
 - Target branch: main
 - Original head: 6e80f5a6a5b10e6907ce0ba694c4ec0f0d8638b5
 - Backup branch: backup-before-agent at the original head.
-- Previous implementation commit: 9c20b67f71f981a7a399c20f30ad37ce762f7036.
-- Previous progress commit: c66c5ae1b84573f6270f43bf4c6ee70a1f247d7e.
-- Backup tag: not created; the connected GitHub interface does not expose tag creation.
+- Previous refinement commit: 6827db19bad9a55bcd3da53bce7e56c4d954a02e.
+- Backup tag: not created; tag creation is not exposed by the available GitHub interface.
 
-## Refinement pass
+## Completed refinements
 
-- [x] Prevent incident resolution or closure while active dispatches (assigned, en_route, or on_scene) remain.
-- [x] Keep the dashboard from offering resolution until active dispatches have completed or been cancelled.
-- [x] Reject Unicode control characters except tab/newline in explicitly multiline descriptions.
-- [x] Return sanitized JSON for unsupported HTTP methods and constrain incident detail route matching.
-- [x] Disable form submit buttons during writes to avoid accidental duplicate records.
-- [x] Add database and API regression coverage for the new rules.
-- [x] Run compilation and all 25 local unit/integration tests on Python 3.13.5.
-- [x] Validate dashboard JavaScript syntax with Node.js.
+- [x] Block incident resolution while any related dispatch remains active.
+- [x] Keep dashboard incident actions consistent with active dispatch state.
+- [x] Reject Unicode control characters while allowing multiline descriptions.
+- [x] Return sanitized JSON for unsupported HTTP methods and strictly match incident detail routes.
+- [x] Prevent duplicate form submissions during write operations.
+- [x] Preserve a truthful success message if a write succeeds but refreshing the dashboard fails.
+- [x] Add multi-unit dispatch regression coverage; resolving remains blocked until every active dispatch ends.
+- [x] Add API route regression coverage.
+- [x] Run compile checks, 26 unit/integration tests, and JavaScript syntax validation locally.
 
 ## Verification
 
-- Local compile check: passed.
-- Local test suite: 25 passed.
-- Local JavaScript syntax check: passed.
-- Previous GitHub Actions implementation and progress runs: passed on Python 3.11, 3.12, and 3.13.
-- Fresh clone verification remains blocked by outbound DNS/network restrictions.
+- Local Python: 3.13.5.
+- Local tests: 26 passed.
+- Local JavaScript syntax: passed with Node.js.
+- Previous GitHub Actions commits passed across Python 3.11, 3.12, and 3.13; the current refinement commit's CI result is being checked.
+- Fresh clone remains blocked by outbound DNS/network access in this runtime.
 
-## Decisions and safety boundary
+## Safety boundary
 
 - Python 3.11+ standard library and SQLite remain the supported local stack.
-- HTTP remains restricted to loopback. Do not add unauthenticated LAN/public exposure.
-- Use synthetic, non-identifying data only. The database is plaintext and there is no user authentication or TLS.
-- All operational decisions remain human-directed; no automated dispatch selection, scoring, surveillance, or predictive enforcement.
+- HTTP binds to loopback only; do not expose this unauthenticated demonstrator to a network.
+- Synthetic and non-identifying data only. The local SQLite file is plaintext.
+- Dispatch choices remain manual and human-directed; no automated dispatch selection, suspect scoring, surveillance, or predictive enforcement.
 
 ## Remaining production gates
 
 - [ ] Independent security, privacy, accessibility, load, and operational validation.
-- [ ] Authentication, role-based access, encrypted storage and transport, protected backups, retention, and external tamper-evident audit storage before real data is allowed.
+- [ ] Authentication, role-based access, encryption, protected backups, retention, and externally protected tamper-evident audit storage before any real data is allowed.
 - [ ] Fresh clone verification when outbound network access is available.
-- [ ] Release tag creation if GitHub tag-write capability becomes available.
+- [ ] Release tag creation if tag-write capability becomes available.
 - [ ] Formal agency approval before any real operational use.

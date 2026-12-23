@@ -128,8 +128,18 @@ async function refresh() {
     "Select available unit", (item) => item.name + " · " + item.unit_type);
 }
 async function runAction(operation, successMessage) {
-  try { await operation(); await refresh(); showMessage(successMessage); }
-  catch (error) { showMessage(error.message, true); }
+  try {
+    await operation();
+  } catch (error) {
+    showMessage(error.message, true);
+    return;
+  }
+  try {
+    await refresh();
+    showMessage(successMessage);
+  } catch (error) {
+    showMessage(`${successMessage} The change was saved, but the workspace could not refresh: ${error.message}`, true);
+  }
 }
 async function runFormAction(form, operation, successMessage) {
   const submitButton = form.querySelector('button[type="submit"]');
@@ -137,11 +147,18 @@ async function runFormAction(form, operation, successMessage) {
   submitButton.disabled = true;
   submitButton.setAttribute("aria-busy", "true");
   try {
-    await operation();
-    await refresh();
-    showMessage(successMessage);
-  } catch (error) {
-    showMessage(error.message, true);
+    try {
+      await operation();
+    } catch (error) {
+      showMessage(error.message, true);
+      return;
+    }
+    try {
+      await refresh();
+      showMessage(successMessage);
+    } catch (error) {
+      showMessage(`${successMessage} The change was saved, but the workspace could not refresh: ${error.message}`, true);
+    }
   } finally {
     submitButton.disabled = false;
     submitButton.removeAttribute("aria-busy");
@@ -182,5 +199,12 @@ byId("dispatch-form").addEventListener("submit", async (event) => {
     form.reset();
   }, "Unit assigned to incident.");
 });
-byId("refresh-button").addEventListener("click", () => runAction(refresh, "Workspace refreshed."));
+byId("refresh-button").addEventListener("click", async () => {
+  try {
+    await refresh();
+    showMessage("Workspace refreshed.");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
 refresh().catch((error) => showMessage(error.message, true));

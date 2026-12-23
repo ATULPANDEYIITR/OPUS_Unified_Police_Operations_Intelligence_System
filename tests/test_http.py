@@ -122,6 +122,7 @@ class OPUSHTTPTests(unittest.TestCase):
     def test_unknown_route_and_traversal_are_not_served(self):
         self.assertEqual(self.call("/not-a-route")[0], 404)
         self.assertEqual(self.call("/../../README.md")[0], 404)
+        self.assertEqual(self.call("/api/incidents/not-a-uuid/status")[0], 404)
 
     def test_delete_is_disabled(self):
         status, _, body = self.call("/api/incidents", "DELETE")
