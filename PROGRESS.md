@@ -3,44 +3,37 @@
 ## Current state
 
 - Repository: ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System
-- Target branch: main
-- Latest remote head before this pass: 95ed69f1df9f6de4d790009d1e417eb82cffbf71.
-- Backup branch: backup-before-agent at the original repository head.
-- Previous application refinement: b4b7061d98efd79aee3af3d3d8315aa9544b818f.
+- Base branch: main
+- Development branch: feat/opus-analytics-csv-reports-20261227
+- Base commit: fa30193b135c44478bddffcfd1f84340d98c9378
 
-## Previous verification
+## This development pass
 
-- GitHub Actions passed on Python 3.11, 3.12, and 3.13 for the previous application refinement and latest documentation commit.
-- The current source checkout passed 26 unit/integration tests before this pass.
-- JavaScript syntax validation passed with Node.js 22.16.0.
+- [x] Add SQLite-backed analytics for 1–90 day reporting windows.
+- [x] Return zero-filled incident severity/status and dispatch status dimensions.
+- [x] Add daily incident counts, dispatch completion rate, and current unit utilisation.
+- [x] Add dashboard period selection and responsive aggregate charts.
+- [x] Add incident, dispatch, and audit CSV downloads.
+- [x] Neutralize spreadsheet formula prefixes in exported text cells.
+- [x] Add store-level and HTTP regression tests.
+- [x] Update README, changelog, and delivery plan.
 
-## Current refinement pass
+## Verification
 
-- [x] Add SQLite partial unique index to enforce one active dispatch per unit.
-- [x] Bump schema version to 2 and migrate version-1 databases additively.
-- [x] Translate uniqueness conflicts into safe domain conflict responses.
-- [x] Add a concurrency test for simultaneous dispatch assignment and incident resolution.
-- [x] Add regression tests for schema migration and database-level uniqueness.
-- [x] Update README, changelog, plan, package version, and this progress record.
-
-## Verification for this pass
-
-- Python compile check: passed.
-- Unit/integration tests: 29 passed on Python 3.13.5.
-- JavaScript syntax validation: passed with Node.js 22.16.0.
-- Remote commit and GitHub Actions verification: pending.
+- Source-level validation and GitHub Actions execution are pending for this branch.
+- Do not describe this pass as production-ready until branch CI and independent security, privacy, accessibility, and operational reviews have completed.
 
 ## Safety boundary
 
-- Python 3.11+ standard library and SQLite remain the supported local stack.
+- Keep synthetic, non-identifying data only.
 - HTTP binds to loopback only. Do not expose this unauthenticated demonstrator to a network.
-- Use synthetic, non-identifying data only. SQLite data remains plaintext.
-- Dispatch choices remain manual and human-directed. No automated dispatch selection, suspect scoring, surveillance, or predictive enforcement is included.
+- Unit dispatch remains manually selected and human-directed.
+- Analytics are aggregate workflow counts, not predictive or person-level risk assessments.
+- Application audit triggers are not a substitute for external immutable audit infrastructure.
+- The database remains plaintext and has no authentication, authorisation, encryption at rest, or multi-tenant isolation.
 
 ## Remaining production gates
 
 - [ ] Independent security, privacy, accessibility, load, and operational validation.
-- [ ] Authentication, role-based access, encryption, protected backups, retention, and external tamper-evident audit storage before real data is allowed.
-- [ ] Fresh clone verification when outbound DNS/network access is available.
-- [ ] Release tag creation if tag-write capability becomes available.
+- [ ] Authentication, role-based access, encryption, protected backups, retention, and external tamper-evident audit before real data is allowed.
 - [ ] Formal agency approval before any real operational use.

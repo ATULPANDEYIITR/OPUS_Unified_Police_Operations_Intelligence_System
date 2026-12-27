@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import ipaddress
+import io
 import json
 import logging
 import mimetypes
@@ -47,7 +49,10 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
         }
         self._json(code, {"error": safe_messages.get(code, "Request could not be processed.")})
 
-    def _send(self, status: int, body: bytes, content_type: str) -> None:
+    def _send(
+        self, status: int, body: bytes, content_type: str,
+        extra_headers: tuple[tuple[str, str], ...] = (),
+    ) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -56,6 +61,8 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy", "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
         self.send_header("Cache-Control", "no-store")
+        for name, value in extra_headers:
+            self.send_header(name, value)
         self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
@@ -64,6 +71,26 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: object) -> None:
         self._send(status, json.dumps(payload, ensure_ascii=True, separators=(",", ":")).encode("utf-8"),
                    "application/json; charset=utf-8")
+
+    @staticmethod
+    def _csv_cell(value: object) -> object:
+        """Neutralize spreadsheet formula prefixes while preserving normal values."""
+        if isinstance(value, str) and value.lstrip(" " + chr(9) + chr(10) + chr(13))[:1] in {"=", "+", "-", "@"}:
+            return "'" + value
+        return "" if value is None else value
+
+    def _csv(self, filename: str, columns: tuple[str, ...], rows: list[tuple[object, ...]]) -> None:
+        output = io.StringIO(newline="")
+        writer = csv.writer(output, lineterminator=chr(13) + chr(10))
+        writer.writerow(columns)
+        for row in rows:
+            writer.writerow([self._csv_cell(value) for value in row])
+        self._send(
+            200,
+            output.getvalue().encode("utf-8"),
+            "text/csv; charset=utf-8",
+            (("Content-Disposition", f'attachment; filename="{filename}"'),),
+        )
 
     def _read_json(self) -> dict[str, object]:
         if self.headers.get("Transfer-Encoding"):
@@ -125,6 +152,30 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
                 if not raw_limit.isdecimal():
                     raise ValidationError("limit must be an integer between 1 and 500.")
                 self._json(200, {"items": store.list_audit_events(int(raw_limit))})
+            elif parsed.path == "/api/analytics":
+                raw_days = self._one(query, "days") or "30"
+                if not raw_days.isdecimal():
+                    raise ValidationError("days must be an integer between 1 and 90.")
+                self._json(200, store.analytics(int(raw_days)))
+            elif parsed.path == "/api/reports/incidents.csv":
+                incidents = store.list_incidents()
+                columns = ("id", "kind", "severity", "description", "location", "status", "created_at", "updated_at")
+                rows = [tuple(item[column] for column in columns) for item in incidents]
+                self._csv("opus-incidents.csv", columns, rows)
+            elif parsed.path == "/api/reports/dispatches.csv":
+                dispatches = store.list_dispatches()
+                columns = ("id", "incident_id", "incident_kind", "unit_id", "unit_name", "status", "notes", "created_at", "updated_at")
+                rows = [tuple(item[column] for column in columns) for item in dispatches]
+                self._csv("opus-dispatches.csv", columns, rows)
+            elif parsed.path == "/api/reports/audit.csv":
+                events = store.list_audit_events(500)
+                columns = ("id", "actor", "action", "entity_type", "entity_id", "metadata", "created_at")
+                rows = [
+                    (item["id"], item["actor"], item["action"], item["entity_type"], item["entity_id"],
+                     json.dumps(item["metadata"], sort_keys=True, separators=(",", ":")), item["created_at"])
+                    for item in events
+                ]
+                self._csv("opus-audit.csv", columns, rows)
             elif parsed.path.startswith("/api/incidents/"):
                 parts = parsed.path.strip("/").split("/")
                 if len(parts) != 3 or parts[0] != "api" or parts[1] != "incidents":

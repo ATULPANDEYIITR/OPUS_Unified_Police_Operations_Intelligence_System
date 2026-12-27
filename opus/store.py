@@ -6,7 +6,7 @@ import json
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -342,3 +342,80 @@ class OPUSStore:
         incident_counts.update({row["status"]: row["total"] for row in incident_rows})
         unit_counts.update({row["status"]: row["total"] for row in unit_rows})
         return {"incidents": incident_counts, "units": unit_counts}
+
+
+    def analytics(self, days: object = 30) -> dict[str, Any]:
+        """Return bounded aggregate metrics without exposing record-level details."""
+        if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 90:
+            raise ValidationError("days must be an integer between 1 and 90.")
+
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        first_day = now.date() - timedelta(days=days - 1)
+        start = datetime.combine(first_day, datetime.min.time(), tzinfo=timezone.utc)
+        start_text = start.isoformat(timespec="seconds").replace("+00:00", "Z")
+        day_keys = [(first_day + timedelta(days=offset)).isoformat() for offset in range(days)]
+
+        with self._connection() as connection:
+            incident_status_rows = connection.execute(
+                "SELECT status, COUNT(*) AS total FROM incidents WHERE created_at >= ? GROUP BY status",
+                (start_text,),
+            ).fetchall()
+            severity_rows = connection.execute(
+                "SELECT severity, COUNT(*) AS total FROM incidents WHERE created_at >= ? GROUP BY severity",
+                (start_text,),
+            ).fetchall()
+            daily_rows = connection.execute(
+                "SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS total "
+                "FROM incidents WHERE created_at >= ? GROUP BY substr(created_at, 1, 10)",
+                (start_text,),
+            ).fetchall()
+            dispatch_rows = connection.execute(
+                "SELECT status, COUNT(*) AS total FROM dispatches WHERE created_at >= ? GROUP BY status",
+                (start_text,),
+            ).fetchall()
+            unit_rows = connection.execute(
+                "SELECT status, COUNT(*) AS total FROM units GROUP BY status"
+            ).fetchall()
+
+        incident_by_status = {status: 0 for status in sorted(INCIDENT_STATUSES)}
+        incident_by_status.update({row["status"]: row["total"] for row in incident_status_rows})
+        incident_by_severity = {severity: 0 for severity in sorted(INCIDENT_SEVERITIES)}
+        incident_by_severity.update({row["severity"]: row["total"] for row in severity_rows})
+        daily_counts = {day: 0 for day in day_keys}
+        daily_counts.update({row["day"]: row["total"] for row in daily_rows})
+
+        dispatch_by_status = {status: 0 for status in sorted(DISPATCH_STATUSES)}
+        dispatch_by_status.update({row["status"]: row["total"] for row in dispatch_rows})
+        active_dispatches = sum(
+            dispatch_by_status[status] for status in ("assigned", "en_route", "on_scene")
+        )
+        dispatch_total = sum(dispatch_by_status.values())
+        completed = dispatch_by_status["completed"]
+        units_by_status = {status: 0 for status in sorted(UNIT_STATUSES)}
+        units_by_status.update({row["status"]: row["total"] for row in unit_rows})
+        unit_total = sum(units_by_status.values())
+
+        return {
+            "period": {"days": days, "from": day_keys[0], "through": day_keys[-1]},
+            "incidents": {
+                "total": sum(incident_by_status.values()),
+                "by_severity": incident_by_severity,
+                "by_status": incident_by_status,
+                "daily": [{"date": day, "count": daily_counts[day]} for day in day_keys],
+            },
+            "dispatches": {
+                "total": dispatch_total,
+                "by_status": dispatch_by_status,
+                "active": active_dispatches,
+                "completed": completed,
+                "cancelled": dispatch_by_status["cancelled"],
+                "completion_rate_percent": round(completed / dispatch_total * 100, 1)
+                if dispatch_total else 0.0,
+            },
+            "units": {
+                "total": unit_total,
+                "by_status": units_by_status,
+                "utilization_percent": round(units_by_status["assigned"] / unit_total * 100, 1)
+                if unit_total else 0.0,
+            },
+        }

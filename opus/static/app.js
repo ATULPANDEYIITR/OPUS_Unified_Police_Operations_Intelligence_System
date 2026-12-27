@@ -95,6 +95,48 @@ function renderDispatches(items) {
     } else cell.textContent = dispatch.status === "cancelled" ? "Cancelled" : "Complete";
   }
 }
+function renderBars(containerId, counts) {
+  const container = byId(containerId); container.replaceChildren();
+  const entries = Object.entries(counts);
+  const maximum = Math.max(1, ...entries.map(([, count]) => count));
+  for (const [label, count] of entries) {
+    const row = element("div", undefined, "bar-row");
+    const name = element("span", label.replaceAll("_", " "), "bar-label");
+    const track = element("span", undefined, "bar-track");
+    const fill = element("span", undefined, "bar-fill");
+    fill.style.width = (count / maximum * 100) + "%";
+    track.append(fill);
+    row.append(name, track, element("strong", count, "bar-count"));
+    container.append(row);
+  }
+  if (!entries.length) container.append(element("p", "No aggregate data available.", "helper"));
+}
+function renderTrend(items) {
+  const chart = byId("incident-trend"); chart.replaceChildren();
+  const maximum = Math.max(1, ...items.map((item) => item.count));
+  for (const item of items) {
+    const column = element("div", undefined, "trend-column");
+    column.setAttribute("role", "img");
+    column.setAttribute("aria-label", item.date + ": " + item.count + " incidents");
+    column.title = item.date + ": " + item.count + " incidents";
+    const bar = element("span", undefined, "trend-bar");
+    bar.style.height = (item.count ? Math.max(4, item.count / maximum * 100) : 0) + "%";
+    column.append(bar);
+    chart.append(column);
+  }
+  byId("trend-start").textContent = items[0]?.date || "";
+  byId("trend-end").textContent = items[items.length - 1]?.date || "";
+}
+function renderAnalytics(data) {
+  byId("analytics-total-incidents").textContent = String(data.incidents.total);
+  byId("analytics-active-dispatches").textContent = String(data.dispatches.active);
+  byId("analytics-completion-rate").textContent = data.dispatches.completion_rate_percent + "%";
+  byId("analytics-unit-utilization").textContent = data.units.utilization_percent + "%";
+  byId("analytics-period-label").textContent = data.period.from + " to " + data.period.through;
+  renderBars("severity-bars", data.incidents.by_severity);
+  renderBars("dispatch-status-bars", data.dispatches.by_status);
+  renderTrend(data.incidents.daily);
+}
 function renderAudit(items) {
   const body = byId("audit-rows"); body.replaceChildren();
   if (!items.length) {
@@ -108,9 +150,11 @@ function renderAudit(items) {
   }
 }
 async function refresh() {
-  const [summary, incidents, units, dispatches, audit] = await Promise.all([
+  const days = byId("analytics-days").value || "30";
+  const [summary, incidents, units, dispatches, audit, analytics] = await Promise.all([
     request("/api/summary"), request("/api/incidents"), request("/api/units"),
     request("/api/dispatches"), request("/api/audit?limit=50"),
+    request("/api/analytics?days=" + encodeURIComponent(days)),
   ]);
   byId("metric-open").textContent = String(summary.incidents.reported + summary.incidents.acknowledged);
   byId("metric-dispatched").textContent = String(summary.incidents.dispatched);
@@ -122,6 +166,7 @@ async function refresh() {
       .map((dispatch) => dispatch.incident_id),
   );
   renderIncidents(incidents.items, activeDispatchIncidentIds); renderUnits(units.items); renderDispatches(dispatches.items); renderAudit(audit.items);
+  renderAnalytics(analytics);
   fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
     "Select acknowledged incident", (item) => item.kind + " · " + item.location);
   fillSelect(byId("dispatch-unit"), units.items.filter((item) => item.status === "available"),
@@ -208,3 +253,7 @@ byId("refresh-button").addEventListener("click", async () => {
   }
 });
 refresh().catch((error) => showMessage(error.message, true));
+
+byId("analytics-days").addEventListener("change", () => {
+  refresh().catch((error) => showMessage(error.message, true));
+});
