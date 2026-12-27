@@ -75,13 +75,13 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
     @staticmethod
     def _csv_cell(value: object) -> object:
         """Neutralize spreadsheet formula prefixes while preserving normal values."""
-        if isinstance(value, str) and value.lstrip(" \\t\\r\\n")[:1] in {"=", "+", "-", "@"}:
+        if isinstance(value, str) and value.lstrip(" " + chr(9) + chr(10) + chr(13))[:1] in {"=", "+", "-", "@"}:
             return "'" + value
         return "" if value is None else value
 
     def _csv(self, filename: str, columns: tuple[str, ...], rows: list[tuple[object, ...]]) -> None:
         output = io.StringIO(newline="")
-        writer = csv.writer(output, lineterminator="\\r\\n")
+        writer = csv.writer(output, lineterminator=chr(13) + chr(10))
         writer.writerow(columns)
         for row in rows:
             writer.writerow([self._csv_cell(value) for value in row])
