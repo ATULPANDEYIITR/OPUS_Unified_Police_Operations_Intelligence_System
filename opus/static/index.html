@@ -17,6 +17,37 @@
       <article class="metric-card"><span>Available units</span><strong id="metric-available">0</strong><small>Ready for assignment</small></article>
       <article class="metric-card"><span>Units assigned</span><strong id="metric-assigned">0</strong><small>Active dispatches</small></article>
     </section>
+    <section class="panel analytics-panel" aria-labelledby="analytics-heading">
+      <div class="panel-heading analytics-heading">
+        <div><p class="eyebrow">Aggregate reporting</p><h2 id="analytics-heading">Operational analytics</h2>
+          <p id="analytics-period-label" class="helper">Loading reporting period…</p></div>
+        <div class="analytics-controls">
+          <label class="inline-control">Period
+            <select id="analytics-days" aria-label="Analytics reporting period">
+              <option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option>
+            </select>
+          </label>
+          <a class="button button-secondary" href="/api/reports/incidents.csv">Incidents CSV</a>
+          <a class="button button-secondary" href="/api/reports/dispatches.csv">Dispatches CSV</a>
+          <a class="button button-secondary" href="/api/reports/audit.csv">Audit CSV</a>
+        </div>
+      </div>
+      <div class="analytics-stat-grid">
+        <article class="analytics-stat"><span>Incidents in period</span><strong id="analytics-total-incidents">0</strong></article>
+        <article class="analytics-stat"><span>Active dispatches</span><strong id="analytics-active-dispatches">0</strong></article>
+        <article class="analytics-stat"><span>Dispatch completion</span><strong id="analytics-completion-rate">0%</strong><small>Completed / all period dispatches</small></article>
+        <article class="analytics-stat"><span>Unit utilisation</span><strong id="analytics-unit-utilization">0%</strong><small>Currently assigned / registered units</small></article>
+      </div>
+      <div class="analytics-chart-grid">
+        <article class="analytics-subpanel"><h3>Incidents by severity</h3><div id="severity-bars" class="bar-list"></div></article>
+        <article class="analytics-subpanel"><h3>Dispatches by status</h3><div id="dispatch-status-bars" class="bar-list"></div></article>
+        <article class="analytics-subpanel trend-panel"><h3>Daily incident trend</h3>
+          <div id="incident-trend" class="trend-chart" aria-label="Daily incident trend"></div>
+          <div class="trend-axis"><span id="trend-start"></span><span id="trend-end"></span></div>
+        </article>
+      </div>
+      <p class="helper analytics-footnote">Metrics are aggregate workflow counts, not risk scores or predictions. Analytics use incident and dispatch creation dates; unit utilisation is a current snapshot.</p>
+    </section>
     <div id="app-message" class="message" role="status" aria-live="polite" hidden></div>
     <section class="workspace-grid">
       <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Intake</p><h2>Record an incident</h2></div><span class="panel-index">01</span></div>

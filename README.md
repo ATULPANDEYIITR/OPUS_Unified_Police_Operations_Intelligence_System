@@ -21,6 +21,8 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Atomic dispatch assignment to prevent the same unit being assigned to concurrent incidents.
 - Incident resolution is blocked until every active dispatch is completed or cancelled.
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
+- Aggregate reporting for 7-, 30-, and 90-day incident and dispatch activity, with zero-filled status/severity dimensions and a daily incident trend.
+- CSV downloads for incidents, dispatches, and audit events; cells beginning with spreadsheet formula markers are neutralized on export.
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - No third-party Python runtime dependencies or external browser assets.
@@ -101,6 +103,10 @@ All endpoints are served from the same local origin. Request bodies must be JSON
 | `POST` | `/api/incidents/{id}/dispatch` | Assign an available unit to an acknowledged incident |
 | `PATCH` | `/api/dispatches/{id}/status` | Advance or cancel a dispatch |
 | `GET` | `/api/audit?limit=50` | Read recent audit events (1–500) |
+| `GET` | `/api/analytics?days=30` | Aggregate incident, dispatch, and unit metrics (1–90 days) |
+| `GET` | `/api/reports/incidents.csv` | Download up to 500 recent incident records |
+| `GET` | `/api/reports/dispatches.csv` | Download up to 500 recent dispatch records |
+| `GET` | `/api/reports/audit.csv` | Download up to 500 recent audit events |
 
 Incident creation example:
 
@@ -132,6 +138,14 @@ python -m unittest discover -s tests -v
 ```
 
 The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, and loopback-only binding.
+
+## Analytics and CSV reports
+
+The dashboard includes aggregate metrics for a selectable 7-, 30-, or 90-day window. Incident and dispatch counts use their creation timestamps; unit utilisation is a current snapshot of assigned units divided by registered units. Empty severity and status categories remain visible with a zero count so periods can be compared consistently.
+
+The three CSV links export up to 500 recent rows per report. Audit metadata is serialized as JSON in one CSV cell. Spreadsheet formula prefixes are neutralized during export. Downloads are generated locally and are not uploaded to another service.
+
+CSV files can contain descriptions and location references entered by an operator. Keep all values synthetic and non-identifying. Export support does not change OPUS's local-only or demonstration-only status.
 
 ## Architecture
 

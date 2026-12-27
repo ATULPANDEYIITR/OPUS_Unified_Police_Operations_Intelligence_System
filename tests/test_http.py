@@ -145,5 +145,44 @@ class OPUSHTTPTests(unittest.TestCase):
             create_server(OPUSStore(Path(self.temp_dir.name) / "remote.sqlite3"), "0.0.0.0", 8080)
 
 
+    def test_analytics_endpoint_validates_period_and_returns_aggregates(self):
+        status, _, incident = self.call("/api/incidents", "POST", {
+            "kind":"Synthetic report", "severity":"high",
+            "description":"Generated analytics test record.", "location":"TEST-ZONE-ANALYTICS",
+        })
+        self.assertEqual(status, 201)
+
+        status, _, report = self.call("/api/analytics?days=7")
+        self.assertEqual(status, 200)
+        self.assertEqual(report["period"]["days"], 7)
+        self.assertEqual(report["incidents"]["total"], 1)
+        self.assertEqual(report["incidents"]["by_severity"]["high"], 1)
+        self.assertEqual(len(report["incidents"]["daily"]), 7)
+
+        status, _, error = self.call("/api/analytics?days=0")
+        self.assertEqual(status, 400)
+        self.assertIn("between 1 and 90", error["error"])
+
+    def test_csv_export_headers_and_formula_cells_are_safe(self):
+        status, _, incident = self.call("/api/incidents", "POST", {
+            "kind":'=HYPERLINK("https://example.invalid")', "severity":"low",
+            "description":"Synthetic export row.", "location":"TEST-ZONE-CSV",
+        })
+        self.assertEqual(status, 201)
+
+        with urlopen(self.base + "/api/reports/incidents.csv", timeout=5) as response:
+            body = response.read().decode("utf-8")
+            self.assertEqual(response.status, 200)
+            self.assertIn("text/csv", response.headers["Content-Type"])
+            self.assertIn("attachment;", response.headers["Content-Disposition"])
+            self.assertIn("'=HYPERLINK", body)
+            self.assertIn("description", body)
+
+        with urlopen(self.base + "/api/reports/audit.csv", timeout=5) as response:
+            audit = response.read().decode("utf-8")
+            self.assertIn("action", audit.splitlines()[0])
+            self.assertIn("incident.created", audit)
+
+
 if __name__ == "__main__":
     unittest.main()

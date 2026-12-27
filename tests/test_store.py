@@ -257,5 +257,41 @@ class OPUSStoreTests(unittest.TestCase):
         self.assertEqual(self.store.get_unit(unit["id"])["status"], "assigned")
 
 
+    def test_analytics_returns_zero_filled_aggregates_and_daily_series(self):
+        incident = self.create_incident(severity="critical")
+        second = self.create_incident(kind="Routine report", severity="low")
+        self.store.update_incident_status(incident["id"], "acknowledged")
+        unit = self.create_unit()
+        self.store.create_dispatch(incident_id=incident["id"], unit_id=unit["id"])
+
+        report = self.store.analytics(days=7)
+
+        self.assertEqual(report["period"]["days"], 7)
+        self.assertEqual(len(report["incidents"]["daily"]), 7)
+        self.assertEqual(report["incidents"]["total"], 2)
+        self.assertEqual(report["incidents"]["by_severity"]["critical"], 1)
+        self.assertEqual(report["incidents"]["by_severity"]["low"], 1)
+        self.assertEqual(report["incidents"]["by_severity"]["high"], 0)
+        self.assertEqual(report["incidents"]["by_status"]["dispatched"], 1)
+        self.assertEqual(report["incidents"]["by_status"]["reported"], 1)
+        self.assertEqual(report["dispatches"]["active"], 1)
+        self.assertEqual(report["dispatches"]["completion_rate_percent"], 0.0)
+        self.assertEqual(report["units"]["utilization_percent"], 100.0)
+
+        dispatch = self.store.list_dispatches()[0]
+        self.store.update_dispatch_status(dispatch["id"], "cancelled")
+        updated = self.store.analytics(days=7)
+        self.assertEqual(updated["dispatches"]["cancelled"], 1)
+        self.assertEqual(updated["dispatches"]["active"], 0)
+        self.assertEqual(updated["units"]["utilization_percent"], 0.0)
+        self.assertEqual(self.store.get_incident(second["id"])["status"], "reported")
+
+    def test_analytics_rejects_invalid_reporting_periods(self):
+        for value in (True, 0, 91, "30", None):
+            with self.subTest(value=value):
+                with self.assertRaises(ValidationError):
+                    self.store.analytics(days=value)
+
+
 if __name__ == "__main__":
     unittest.main()

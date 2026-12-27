@@ -20,6 +20,9 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 - [x] Verify resolution stays blocked until every active dispatch for a multi-unit incident has ended.
 - [x] Keep operator feedback truthful when a write succeeds but a dashboard refresh fails.
 - [x] Add CI and complete setup, configuration, security, and troubleshooting documentation.
+- [x] Add bounded aggregate analytics for incident, dispatch, and unit workflow metrics.
+- [x] Add local CSV exports with spreadsheet formula-cell neutralization.
+- [x] Add regression tests for analytics and reporting endpoints.
 - [x] Restrict server binding to loopback because authentication and TLS are not implemented.
 - [ ] Complete independent security, privacy, accessibility, load, and operational validation before any live deployment.
 - [ ] Implement identity, role-based access, encryption, protected backups, retention, and external tamper-evident audit controls before real data is allowed.
@@ -30,4 +33,5 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 3. Operator dashboard and local API.
 4. Deterministic tests covering validation, workflow, concurrency, and HTTP behaviour.
 5. CI and delivery documentation.
-6. Production-readiness gate: live use remains prohibited until all outstanding controls are independently implemented and validated.
+6. Aggregate analytics and safe CSV reporting for synthetic data.
+7. Production-readiness gate: live use remains prohibited until all outstanding controls are independently implemented and validated.
