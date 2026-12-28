@@ -107,16 +107,14 @@ class OPUSMaintenanceTests(unittest.TestCase):
 
     def test_cli_check_emits_machine_readable_success(self) -> None:
         stdout = io.StringIO()
-        with contextlib.redirect_stdout(stdout):
-            result = main(["--db", str(self.database), "check"])
+        result = main(["--db", str(self.database), "check"], stdout=stdout)
 
         self.assertEqual(result, 0)
         self.assertTrue(json.loads(stdout.getvalue())["ok"])
 
     def test_cli_returns_nonzero_for_missing_database(self) -> None:
         stderr = io.StringIO()
-        with contextlib.redirect_stderr(stderr):
-            result = main(["--db", str(self.root / "absent.sqlite3"), "check"])
+        result = main(["--db", str(self.root / "absent.sqlite3"), "check"], stderr=stderr)
 
         self.assertEqual(result, 2)
         self.assertFalse(json.loads(stderr.getvalue())["ok"])

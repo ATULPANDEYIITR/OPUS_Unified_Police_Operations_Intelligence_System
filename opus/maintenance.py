@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from .store import SCHEMA_VERSION
 
@@ -222,18 +222,25 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Command-line entry point for database maintenance."""
+def main(
+    argv: list[str] | None = None,
+    *,
+    stdout: TextIO | None = None,
+    stderr: TextIO | None = None,
+) -> int:
+    """Command-line entry point with injectable text streams for callers/tests."""
     args = _build_parser().parse_args(argv)
+    output_stream = stdout if stdout is not None else sys.stdout
+    error_stream = stderr if stderr is not None else sys.stderr
     try:
         if args.command == "check":
             result = inspect_database(args.db)
         else:
             result = create_backup(args.db, args.destination, overwrite=args.overwrite)
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True), file=output_stream)
         return 0 if result["ok"] else 2
     except (OSError, sqlite3.DatabaseError, RuntimeError, ValueError) as error:
-        print(json.dumps({"ok": False, "error": str(error)}, indent=2), file=sys.stderr)
+        print(json.dumps({"ok": False, "error": str(error)}, indent=2), file=error_stream)
         return 2
 
 
