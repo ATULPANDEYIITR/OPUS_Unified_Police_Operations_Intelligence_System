@@ -9,6 +9,8 @@ import logging
 import mimetypes
 import os
 import socket
+import secrets
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -35,6 +37,13 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
     server: OPUSHTTPServer
     protocol_version = "HTTP/1.1"
 
+    def parse_request(self) -> bool:
+        """Create a fresh correlation context for each HTTP request."""
+        self.request_id = secrets.token_hex(16)
+        self.request_started_at = time.perf_counter()
+        self.response_status: int | None = None
+        return super().parse_request()
+
     def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
         """Return safe JSON for parser errors and unsupported HTTP methods."""
         safe_messages = {
@@ -48,9 +57,11 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
         self._json(code, {"error": safe_messages.get(code, "Request could not be processed.")})
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
+        self.response_status = status
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Request-ID", self.request_id)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Frame-Options", "DENY")
@@ -99,7 +110,7 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
         elif isinstance(error, OPUSException):
             status = 400
         else:
-            LOGGER.exception("Unexpected request failure")
+            LOGGER.exception("Unexpected request failure request_id=%s", self.request_id)
             status, error = 500, RuntimeError("The request could not be completed.")
         self._json(status, {"error": str(error)})
 
@@ -114,17 +125,48 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
                 self._json(200, {"status": "ok", "service": "OPUS"})
             elif parsed.path == "/api/summary":
                 self._json(200, store.summary())
+            elif parsed.path == "/api/incidents/page":
+                raw_limit = self._one(query, "limit") or "25"
+                if not raw_limit.isdecimal():
+                    raise ValidationError("limit must be an integer between 1 and 100.")
+                page = store.list_incidents_page(
+                    status=self._one(query, "status"),
+                    severity=self._one(query, "severity"),
+                    limit=int(raw_limit),
+                    cursor=self._one(query, "cursor"),
+                )
+                self._json(200, page)
             elif parsed.path == "/api/incidents":
                 self._json(200, {"items": store.list_incidents(self._one(query, "status"))})
             elif parsed.path == "/api/units":
                 self._json(200, {"items": store.list_units(self._one(query, "status"))})
             elif parsed.path == "/api/dispatches":
                 self._json(200, {"items": store.list_dispatches()})
+            elif parsed.path == "/api/audit/page":
+                raw_limit = self._one(query, "limit") or "25"
+                if not raw_limit.isdecimal():
+                    raise ValidationError("limit must be an integer between 1 and 100.")
+                self._json(200, store.list_audit_events_page(
+                    limit=int(raw_limit),
+                    cursor=self._one(query, "cursor"),
+                    entity_type=self._one(query, "entity_type"),
+                    entity_id=self._one(query, "entity_id"),
+                ))
             elif parsed.path == "/api/audit":
                 raw_limit = self._one(query, "limit") or "100"
                 if not raw_limit.isdecimal():
                     raise ValidationError("limit must be an integer between 1 and 500.")
                 self._json(200, {"items": store.list_audit_events(int(raw_limit))})
+            elif parsed.path.startswith("/api/incidents/") and parsed.path.endswith("/audit"):
+                parts = parsed.path.strip("/").split("/")
+                if len(parts) != 4:
+                    raise NotFoundError("Resource was not found.")
+                raw_limit = self._one(query, "limit") or "25"
+                if not raw_limit.isdecimal():
+                    raise ValidationError("limit must be an integer between 1 and 100.")
+                self._json(200, store.list_incident_audit_events(
+                    parts[2], limit=int(raw_limit), cursor=self._one(query, "cursor")
+                ))
             elif parsed.path.startswith("/api/incidents/"):
                 parts = parsed.path.strip("/").split("/")
                 if len(parts) != 3 or parts[0] != "api" or parts[1] != "incidents":
@@ -207,7 +249,21 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
         self._json(405, {"error": "Deletion is disabled for this demonstrator."})
 
     def log_message(self, format_string: str, *args: object) -> None:
-        LOGGER.info("%s - %s", self.address_string(), format_string % args)
+        """Emit structured request metadata without query strings or payloads."""
+        try:
+            path = urlsplit(self.path).path
+        except ValueError:
+            path = "/<invalid>"
+        started = getattr(self, "request_started_at", time.perf_counter())
+        record = {
+            "event": "http_request",
+            "request_id": getattr(self, "request_id", None),
+            "method": getattr(self, "command", None),
+            "path": path,
+            "status": getattr(self, "response_status", None),
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        }
+        LOGGER.info("%s", json.dumps(record, sort_keys=True, separators=(",", ":")))
 
 
 def _assert_loopback(host: str) -> None:

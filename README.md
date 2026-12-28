@@ -23,6 +23,14 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
+- Cursor-paginated incident register with status and severity filters.
+- Read-only SQLite integrity diagnostics and verified online backups.
+- Paginated audit history with record filters and incident-specific event timelines.
+- Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
+- Machine-readable OpenAPI 3.1 contract covering all supported API routes.
+- Dashboard accessibility contract tests for labels, landmarks, navigation, and table semantics.
+- An opt-in synthetic SQLite pagination benchmark and automated index query-plan regression check.
+- Automated enforcement of the zero-third-party-runtime dependency policy.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -79,19 +87,20 @@ python -m opus
 3. Acknowledge the incident using its action in the incident register.
 4. Select the acknowledged incident and an available unit in the manual assignment form.
 5. Advance the dispatch status as the simulated activity progresses, or cancel an active dispatch. Completing or cancelling a dispatch releases the unit.
-6. Resolve and close the incident when appropriate. Review recent audit events for state-change history.
+6. Resolve and close the incident when appropriate. Review paginated audit history, filter by record type or identifier, or use an incident's History action to inspect its event timeline.
 
 All operational choices remain with the human operator. The dashboard is not a decision-support or risk-scoring engine.
 
 ## HTTP API
 
-All endpoints are served from the same local origin. Request bodies must be JSON objects. The server rejects request bodies larger than 64 KiB.
+All endpoints are served from the same local origin. Request bodies must be JSON objects. The server rejects request bodies larger than 64 KiB. Responses include an X-Request-ID header for troubleshooting correlation.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check |
 | `GET` | `/api/summary` | Incident and unit counts |
 | `GET` | `/api/incidents` | List incidents; optional `?status=reported` filter |
+| `GET` | `/api/incidents/page` | Cursor-paginated incidents; optional status, severity, limit (1–100), and opaque cursor filters |
 | `POST` | `/api/incidents` | Create an incident |
 | `PATCH` | `/api/incidents/{id}/status` | Advance incident status |
 | `GET` | `/api/units` | List units; optional `?status=available` filter |
@@ -101,6 +110,8 @@ All endpoints are served from the same local origin. Request bodies must be JSON
 | `POST` | `/api/incidents/{id}/dispatch` | Assign an available unit to an acknowledged incident |
 | `PATCH` | `/api/dispatches/{id}/status` | Advance or cancel a dispatch |
 | `GET` | `/api/audit?limit=50` | Read recent audit events (1–500) |
+| `GET` | `/api/audit/page` | Cursor-paginated audit events; optional `entity_type`, `entity_id`, `limit` (1–100), and opaque cursor |
+| `GET` | `/api/incidents/{id}/audit` | Cursor-paginated event history for one existing incident |
 
 Incident creation example:
 
@@ -121,6 +132,36 @@ Unit registration example:
   "unit_type": "patrol"
 }
 ```
+
+## API contract
+
+The machine-readable OpenAPI 3.1 specification is available at [docs/openapi.json](docs/openapi.json). It documents the local-only API server, supported routes, request schemas, pagination parameters, error responses, and X-Request-ID response header. Structural contract checks run as part of the standard unittest suite.
+
+The runtime dependency inventory and package-introduction policy are recorded in [docs/SOFTWARE_INVENTORY.md](docs/SOFTWARE_INVENTORY.md). The test suite guards the application against introducing an undeclared third-party Python runtime import or external browser asset.
+
+## Performance validation
+
+Run an opt-in benchmark against a temporary database populated with synthetic incidents:
+
+    python scripts/benchmark_store.py --records 500 --iterations 40 --page-size 25
+
+The command reports median and p95 query latency and verifies the severity pagination index is used. It does not establish production capacity or an operational service-level objective. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+## Database maintenance
+
+Check database integrity, schema compatibility, required indexes, and
+foreign-key consistency:
+
+    python -m opus.maintenance --db data/opus.sqlite3 check
+
+Create an online backup and verify it before publishing the file:
+
+    python -m opus.maintenance --db data/opus.sqlite3 backup ./backups/opus-backup.sqlite3
+
+Existing backup files are protected from overwrite unless the explicit
+--overwrite option is supplied. Backups are plaintext, are not uploaded or
+encrypted, and must be kept outside the Git working tree. See
+[docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Tests and local verification
 
@@ -149,10 +190,19 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 ```
 
 - `opus/server.py`: local HTTP server, API routes, request limits, and security headers.
-- `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, and audit writes.
+- `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, paginated audit history, and audit writes.
+- `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
+- `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
+- `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
+- `docs/openapi.json`: OpenAPI 3.1 API contract.
+- `docs/SOFTWARE_INVENTORY.md`: runtime dependency inventory and dependency introduction policy.
+- `tests/test_dependency_policy.py`: automated runtime import and external browser origin policy checks.
+- `tests/test_openapi.py`: API contract structure and route inventory checks.
+- `tests/test_frontend_accessibility.py`: static dashboard accessibility contract checks.
+- `scripts/benchmark_store.py`: opt-in synthetic SQLite pagination benchmark.
 - `opus/validation.py`: bounded input validation and permitted state transitions.
 - `opus/static/`: dependency-free responsive dashboard.
-- `tests/`: unit and HTTP integration tests.
+- `tests/`: unit, HTTP integration, incident/audit pagination, and database maintenance tests.
 
 ## Deployment
 
@@ -165,6 +215,7 @@ There is no public hosted URL or cloud deployment configured. Do not put this de
 - The default database lives under `data/`, which is ignored by Git.
 - The database is plaintext. Treat it as disposable synthetic demo data.
 - Application audit events are append-only through SQLite triggers, but a database owner can still modify the database file directly. This is not tamper-proof audit storage.
+- HTTP request logs carry correlation IDs and omit query parameters and request bodies; they are local logs, not a protected audit service.
 - No record deletion endpoint is provided. For test resets, stop the application and remove only the local demo database file.
 
 ## Troubleshooting

@@ -9,11 +9,13 @@ OPUS is a local development demonstrator. Use synthetic, non-identifying records
 - Inputs are bounded and validated against explicit workflow states.
 - SQLite statements are parameterized and dispatch assignment is transactional.
 - Application audit events are append-only through database triggers.
+- The local maintenance CLI can run read-only SQLite integrity/schema checks and create verified online backups.
+- HTTP responses include correlation IDs; structured request logs intentionally omit query strings and request bodies.
 - Dashboard values are rendered as text, with a restrictive content security policy.
 - No external JavaScript, CSS, fonts, or runtime packages are loaded.
 
 ## Important limitations
-This demonstrator has no authentication, authorization, multi-tenant isolation, TLS, encryption at rest, encrypted backups, external tamper-evident audit service, retention workflow, or tested incident response process. SQLite triggers do not protect against a privileged database-file operator. The local database is plaintext. The API is not safe to expose to a LAN, the public internet, or a reverse proxy.
+This demonstrator has no authentication, authorization, multi-tenant isolation, TLS, encryption at rest, encrypted backups, external tamper-evident audit service, retention workflow, or tested incident response process. SQLite triggers do not protect against a privileged database-file operator. The local database and maintenance backups are plaintext. A passing integrity check does not establish authenticity or tamper resistance. Backup files must remain outside source control and be protected with operating-system access controls. The API is not safe to expose to a LAN, the public internet, or a reverse proxy.
 
 ## Before real deployment
 Require an agency-approved identity provider, least-privilege access control, network segmentation, TLS, encryption and key management, protected backups, external immutable audit storage, data retention, privacy/legal review, accessibility validation, penetration testing, load testing, disaster recovery, operator training, and formal agency acceptance.

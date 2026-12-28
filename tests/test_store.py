@@ -91,11 +91,13 @@ class OPUSStoreTests(unittest.TestCase):
 
         with sqlite3.connect(self.store.database_path) as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
-            indexes = connection.execute("PRAGMA index_list(dispatches)").fetchall()
-        active_index = next(index for index in indexes if index[1] == "idx_dispatches_one_active_per_unit")
-        self.assertEqual(version, 2)
+            dispatch_indexes = connection.execute("PRAGMA index_list(dispatches)").fetchall()
+            incident_indexes = connection.execute("PRAGMA index_list(incidents)").fetchall()
+        active_index = next(index for index in dispatch_indexes if index[1] == "idx_dispatches_one_active_per_unit")
+        self.assertEqual(version, 3)
         self.assertEqual(active_index[2], 1, "active-unit index must be unique")
         self.assertEqual(active_index[4], 1, "active-unit index must be partial")
+        self.assertIn("idx_incidents_severity_created", [index[1] for index in incident_indexes])
 
     def test_database_index_blocks_a_unit_from_two_active_dispatches(self):
         first_incident = self.create_incident(kind="First event")
@@ -255,6 +257,114 @@ class OPUSStoreTests(unittest.TestCase):
         for thread in threads: thread.join(timeout=10)
         self.assertCountEqual(outcomes, ["assigned", "conflict"])
         self.assertEqual(self.store.get_unit(unit["id"])["status"], "assigned")
+
+
+    def test_incident_cursor_pages_are_stable_and_non_overlapping(self):
+        for index in range(7):
+            self.create_incident(kind=f"Synthetic event {index}")
+
+        expected = [item["id"] for item in self.store.list_incidents()]
+        collected = []
+        cursor = None
+        while True:
+            page = self.store.list_incidents_page(limit=2, cursor=cursor)
+            collected.extend(item["id"] for item in page["items"])
+            cursor = page["page"]["next_cursor"]
+            if cursor is None:
+                break
+
+        self.assertEqual(collected, expected)
+        self.assertEqual(len(collected), len(set(collected)))
+
+    def test_incident_pages_support_status_and_severity_filters(self):
+        high = self.create_incident(kind="High severity", severity="high")
+        self.create_incident(kind="Low severity", severity="low")
+        self.store.update_incident_status(high["id"], "acknowledged")
+
+        page = self.store.list_incidents_page(
+            status="acknowledged", severity="high", limit=10
+        )
+
+        self.assertEqual([item["id"] for item in page["items"]], [high["id"]])
+        self.assertFalse(page["page"]["has_more"])
+
+    def test_incident_page_rejects_invalid_limits_and_cursors(self):
+        for invalid_limit in (0, 101, True, "25"):
+            with self.subTest(limit=invalid_limit):
+                with self.assertRaises(ValidationError):
+                    self.store.list_incidents_page(limit=invalid_limit)
+        with self.assertRaises(ValidationError):
+            self.store.list_incidents_page(cursor="not-a-valid-cursor")
+
+    def test_schema_v2_is_migrated_with_severity_index(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            connection.execute("DROP INDEX idx_incidents_severity_created")
+            connection.execute("PRAGMA user_version = 2")
+
+        self.store.initialize()
+
+        with sqlite3.connect(self.store.database_path) as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            indexes = connection.execute("PRAGMA index_list(incidents)").fetchall()
+        self.assertEqual(version, 3)
+        self.assertIn("idx_incidents_severity_created", [index[1] for index in indexes])
+
+
+    def test_audit_pages_are_stable_and_non_overlapping(self):
+        for index in range(7):
+            self.create_incident(kind=f"Audit page event {index}")
+
+        expected = [event["id"] for event in self.store.list_audit_events(limit=100)]
+        collected = []
+        cursor = None
+        while True:
+            page = self.store.list_audit_events_page(limit=2, cursor=cursor)
+            collected.extend(event["id"] for event in page["items"])
+            cursor = page["page"]["next_cursor"]
+            if cursor is None:
+                break
+
+        self.assertEqual(collected, expected)
+        self.assertEqual(len(collected), len(set(collected)))
+
+    def test_audit_pages_filter_by_entity_type_and_id(self):
+        incident = self.create_incident()
+        self.create_unit()
+        page = self.store.list_incident_audit_events(incident["id"], limit=10)
+        self.assertGreaterEqual(len(page["items"]), 1)
+        self.assertTrue(all(event["entity_type"] == "incident" for event in page["items"]))
+        self.assertTrue(all(event["entity_id"] == incident["id"] for event in page["items"]))
+
+    def test_incident_audit_history_requires_existing_incident(self):
+        with self.assertRaises(NotFoundError):
+            self.store.list_incident_audit_events("00000000-0000-4000-8000-000000000000")
+
+    def test_audit_page_rejects_invalid_filters_and_cursors(self):
+        for invalid_limit in (0, 101, True, "25"):
+            with self.subTest(limit=invalid_limit):
+                with self.assertRaises(ValidationError):
+                    self.store.list_audit_events_page(limit=invalid_limit)
+        with self.assertRaises(ValidationError):
+            self.store.list_audit_events_page(cursor="invalid")
+        with self.assertRaises(ValidationError):
+            self.store.list_audit_events_page(
+                entity_id="00000000-0000-4000-8000-000000000000"
+            )
+
+
+    def test_severity_filtered_pagination_uses_the_severity_index(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            plan = connection.execute(
+                "EXPLAIN QUERY PLAN SELECT * FROM incidents "
+                "WHERE severity = ? ORDER BY created_at DESC, id DESC LIMIT ?",
+                ("high", 26),
+            ).fetchall()
+
+        details = [str(row[3]) for row in plan]
+        self.assertTrue(
+            any("idx_incidents_severity_created" in detail for detail in details),
+            details,
+        )
 
 
 if __name__ == "__main__":

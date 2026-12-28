@@ -21,6 +21,18 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 - [x] Keep operator feedback truthful when a write succeeds but a dashboard refresh fails.
 - [x] Add CI and complete setup, configuration, security, and troubleshooting documentation.
 - [x] Restrict server binding to loopback because authentication and TLS are not implemented.
+- [x] Add read-only SQLite integrity, foreign-key, schema, index, and audit-trigger diagnostics.
+- [x] Add verified SQLite online backups with explicit overwrite protection.
+- [x] Add stable cursor-based incident pagination with status and severity filters.
+- [x] Add a schema-v3 severity index and additive migration regression tests.
+- [x] Add dashboard pagination controls and JavaScript syntax validation in CI.
+- [x] Add cursor-paginated audit history with validated record filters.
+- [x] Add incident-specific audit timelines and dashboard History actions.
+- [x] Add HTTP request correlation IDs and structured logs that exclude query strings and bodies.
+- [x] Publish an OpenAPI 3.1 contract and add structural API contract tests.
+- [x] Add static dashboard accessibility contract checks.
+- [x] Add an opt-in synthetic SQLite pagination benchmark and severity-index query-plan test.
+- [x] Inventory runtime/build dependencies and enforce the standard-library-only runtime policy.
 - [ ] Complete independent security, privacy, accessibility, load, and operational validation before any live deployment.
 - [ ] Implement identity, role-based access, encryption, protected backups, retention, and external tamper-evident audit controls before real data is allowed.
 

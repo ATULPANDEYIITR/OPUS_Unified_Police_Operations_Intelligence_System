@@ -46,13 +46,38 @@
       </form>
     </section>
     <section class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Incident register</p><h2>Recent incidents</h2></div><span class="panel-index">04</span></div>
+      <div class="incident-toolbar">
+        <div class="incident-filters">
+          <label>Status<select id="incident-status-filter"><option value="">All statuses</option><option value="reported">Reported</option><option value="acknowledged">Acknowledged</option><option value="dispatched">Dispatched</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select></label>
+          <label>Severity<select id="incident-severity-filter"><option value="">All severities</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+          <button class="button button-secondary" id="incident-filter-button" type="button">Apply filters</button>
+        </div>
+        <nav class="pagination-controls" aria-label="Incident pages">
+          <button class="button button-secondary" id="incident-previous" type="button" disabled>Previous</button>
+          <span id="incident-page-indicator" aria-live="polite">Page 1</span>
+          <button class="button button-secondary" id="incident-next" type="button" disabled>Next</button>
+        </nav>
+      </div>
       <div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Next action</th></tr></thead><tbody id="incident-rows"><tr><td colspan="5" class="empty-state">No incidents recorded.</td></tr></tbody></table></div>
     </section>
     <section class="lower-grid">
       <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Resource status</p><h2>Units</h2></div><span class="panel-index">05</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="unit-rows"><tr><td colspan="4" class="empty-state">No units registered.</td></tr></tbody></table></div></article>
       <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Field activity</p><h2>Dispatches</h2></div><span class="panel-index">06</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Incident</th><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="dispatch-rows"><tr><td colspan="4" class="empty-state">No dispatches recorded.</td></tr></tbody></table></div></article>
     </section>
-    <section class="panel audit-panel"><div class="panel-heading"><div><p class="eyebrow">Accountability</p><h2>Recent audit events</h2></div><span class="panel-index">07</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Action</th><th scope="col">Record type</th><th scope="col">Record ID</th></tr></thead><tbody id="audit-rows"><tr><td colspan="4" class="empty-state">No audit events.</td></tr></tbody></table></div><p class="helper">Audit entries are append-only in the application database. This is not tamper-proof external audit storage.</p></section>
+    <section class="panel audit-panel" id="audit-panel"><div class="panel-heading"><div><p class="eyebrow">Accountability</p><h2>Recent audit events</h2></div><span class="panel-index">07</span></div><div class="audit-toolbar">
+        <div class="audit-filters">
+          <label>Record type<select id="audit-entity-type"><option value="">All record types</option><option value="incident">Incident</option><option value="unit">Unit</option><option value="dispatch">Dispatch</option></select></label>
+          <label>Record ID<input id="audit-entity-id" maxlength="36" placeholder="Optional record UUID"></label>
+          <button class="button button-secondary" id="audit-filter-button" type="button">Apply</button>
+          <button class="button button-secondary" id="audit-clear-button" type="button">Clear</button>
+        </div>
+        <nav class="pagination-controls" aria-label="Audit pages">
+          <button class="button button-secondary" id="audit-previous" type="button" disabled>Previous</button>
+          <span id="audit-page-indicator" aria-live="polite">Page 1</span>
+          <button class="button button-secondary" id="audit-next" type="button" disabled>Next</button>
+        </nav>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Action</th><th scope="col">Record type</th><th scope="col">Record ID</th></tr></thead><tbody id="audit-rows"><tr><td colspan="4" class="empty-state">No audit events.</td></tr></tbody></table></div><p class="helper">Audit entries are append-only in the application database. This is not tamper-proof external audit storage.</p></section>
   </main>
   <footer class="footer"><span>OPUS · Local demonstrator · Synthetic data only</span><span>Human decision-making remains mandatory.</span></footer>
 </body>
