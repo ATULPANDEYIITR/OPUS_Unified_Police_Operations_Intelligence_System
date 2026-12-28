@@ -131,11 +131,31 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
                 self._json(200, {"items": store.list_units(self._one(query, "status"))})
             elif parsed.path == "/api/dispatches":
                 self._json(200, {"items": store.list_dispatches()})
+            elif parsed.path == "/api/audit/page":
+                raw_limit = self._one(query, "limit") or "25"
+                if not raw_limit.isdecimal():
+                    raise ValidationError("limit must be an integer between 1 and 100.")
+                self._json(200, store.list_audit_events_page(
+                    limit=int(raw_limit),
+                    cursor=self._one(query, "cursor"),
+                    entity_type=self._one(query, "entity_type"),
+                    entity_id=self._one(query, "entity_id"),
+                ))
             elif parsed.path == "/api/audit":
                 raw_limit = self._one(query, "limit") or "100"
                 if not raw_limit.isdecimal():
                     raise ValidationError("limit must be an integer between 1 and 500.")
                 self._json(200, {"items": store.list_audit_events(int(raw_limit))})
+            elif parsed.path.startswith("/api/incidents/") and parsed.path.endswith("/audit"):
+                parts = parsed.path.strip("/").split("/")
+                if len(parts) != 4:
+                    raise NotFoundError("Resource was not found.")
+                raw_limit = self._one(query, "limit") or "25"
+                if not raw_limit.isdecimal():
+                    raise ValidationError("limit must be an integer between 1 and 100.")
+                self._json(200, store.list_incident_audit_events(
+                    parts[2], limit=int(raw_limit), cursor=self._one(query, "cursor")
+                ))
             elif parsed.path.startswith("/api/incidents/"):
                 parts = parsed.path.strip("/").split("/")
                 if len(parts) != 3 or parts[0] != "api" or parts[1] != "incidents":

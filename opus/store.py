@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .errors import ConflictError, NotFoundError, ValidationError
-from .pagination import decode_cursor, encode_cursor
+from .pagination import decode_audit_cursor, decode_cursor, encode_audit_cursor, encode_cursor
 from .validation import (
     DISPATCH_STATUSES, DISPATCH_TRANSITIONS, INCIDENT_SEVERITIES, INCIDENT_STATUSES,
     INCIDENT_TRANSITIONS, UNIT_STATUSES, UNIT_TYPES, choice_value, record_id, text_value,
@@ -391,6 +391,79 @@ class OPUSStore:
             event["metadata"] = json.loads(event.pop("metadata_json"))
             events.append(event)
         return events
+
+    @staticmethod
+    def _audit_event_dict(row: sqlite3.Row) -> dict[str, Any]:
+        event = dict(row)
+        event["metadata"] = json.loads(event.pop("metadata_json"))
+        return event
+
+    def list_audit_events_page(
+        self,
+        *,
+        limit: object = 25,
+        cursor: object | None = None,
+        entity_type: object | None = None,
+        entity_id: object | None = None,
+    ) -> dict[str, Any]:
+        """Return an audit event page, optionally filtered to one record."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValidationError("limit must be an integer between 1 and 100.")
+        allowed_entity_types = {"incident", "unit", "dispatch"}
+        type_filter = (
+            None if entity_type is None or entity_type == ""
+            else choice_value(entity_type, "entity_type", allowed_entity_types)
+        )
+        id_filter = (
+            None if entity_id is None or entity_id == ""
+            else record_id(entity_id)
+        )
+        if id_filter is not None and type_filter is None:
+            raise ValidationError("entity_type is required when entity_id is supplied.")
+        cursor_id = None if cursor is None or cursor == "" else decode_audit_cursor(cursor)
+
+        conditions: list[str] = []
+        parameters: list[Any] = []
+        if type_filter is not None:
+            conditions.append("entity_type = ?")
+            parameters.append(type_filter)
+        if id_filter is not None:
+            conditions.append("entity_id = ?")
+            parameters.append(id_filter)
+        if cursor_id is not None:
+            conditions.append("id < ?")
+            parameters.append(cursor_id)
+
+        where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
+        query = "SELECT * FROM audit_events" + where_clause + " ORDER BY id DESC LIMIT ?"
+        parameters.append(limit + 1)
+        with self._connection() as connection:
+            rows = connection.execute(query, tuple(parameters)).fetchall()
+
+        has_more = len(rows) > limit
+        events = [self._audit_event_dict(row) for row in rows[:limit]]
+        next_cursor = encode_audit_cursor(events[-1]["id"]) if has_more and events else None
+        return {
+            "items": events,
+            "page": {"limit": limit, "has_more": has_more, "next_cursor": next_cursor},
+        }
+
+    def list_incident_audit_events(
+        self,
+        identifier: object,
+        *,
+        limit: object = 25,
+        cursor: object | None = None,
+    ) -> dict[str, Any]:
+        """Return audit history for one existing incident."""
+        normalized = record_id(identifier)
+        self.get_incident(normalized)
+        return self.list_audit_events_page(
+            limit=limit,
+            cursor=cursor,
+            entity_type="incident",
+            entity_id=normalized,
+        )
 
     def summary(self) -> dict[str, dict[str, int]]:
         with self._connection() as connection:

@@ -2,6 +2,7 @@
 const byId = (id) => document.getElementById(id);
 const messageBox = byId("app-message");
 const incidentPagination = { cursors: [null], nextCursor: null };
+const auditPagination = { cursors: [null], nextCursor: null };
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -54,12 +55,12 @@ function renderIncidents(items, activeDispatchIncidentIds) {
     row.insertCell().append(pill(incident.severity)); row.insertCell().append(pill(incident.status));
     const cell = row.insertCell(), next = nextIncidentAction(incident.status);
     if (incident.status === "dispatched" && activeDispatchIncidentIds.has(incident.id)) {
-      cell.textContent = "Complete or cancel dispatch first";
+      cell.append(element("span", "Complete or cancel dispatch first"));
     } else if (next) {
       cell.append(actionButton(next.replaceAll("_", " "), () => changeIncidentStatus(incident.id, next), incident.id));
-    } else {
-      cell.textContent = "—";
+      cell.append(document.createTextNode(" "));
     }
+    cell.append(actionButton("History", showIncidentAudit, incident.id));
   }
 }
 function renderUnits(items) {
@@ -96,6 +97,13 @@ function renderDispatches(items) {
     } else cell.textContent = dispatch.status === "cancelled" ? "Cancelled" : "Complete";
   }
 }
+function showIncidentAudit(identifier) {
+  byId("audit-entity-type").value = "incident";
+  byId("audit-entity-id").value = identifier;
+  auditPagination.cursors = [null];
+  byId("audit-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  refresh().catch((error) => showMessage(error.message, true));
+}
 function renderAudit(items) {
   const body = byId("audit-rows"); body.replaceChildren();
   if (!items.length) {
@@ -126,10 +134,28 @@ async function refreshIncidentPage(activeDispatchIncidentIds) {
     "Page " + String(incidentPagination.cursors.length);
 }
 
+async function refreshAuditPage() {
+  const parameters = new URLSearchParams({ limit: "25" });
+  const cursor = auditPagination.cursors[auditPagination.cursors.length - 1];
+  const entityType = byId("audit-entity-type").value;
+  const entityId = byId("audit-entity-id").value.trim();
+  if (cursor) parameters.set("cursor", cursor);
+  if (entityType) parameters.set("entity_type", entityType);
+  if (entityId) parameters.set("entity_id", entityId);
+
+  const result = await request("/api/audit/page?" + parameters.toString());
+  renderAudit(result.items);
+  auditPagination.nextCursor = result.page.next_cursor;
+  byId("audit-previous").disabled = auditPagination.cursors.length === 1;
+  byId("audit-next").disabled = !result.page.has_more;
+  byId("audit-page-indicator").textContent =
+    "Page " + String(auditPagination.cursors.length);
+}
+
 async function refresh() {
-  const [summary, incidents, units, dispatches, audit] = await Promise.all([
+  const [summary, incidents, units, dispatches] = await Promise.all([
     request("/api/summary"), request("/api/incidents"), request("/api/units"),
-    request("/api/dispatches"), request("/api/audit?limit=50"),
+    request("/api/dispatches"),
   ]);
   byId("metric-open").textContent = String(summary.incidents.reported + summary.incidents.acknowledged);
   byId("metric-dispatched").textContent = String(summary.incidents.dispatched);
@@ -141,7 +167,8 @@ async function refresh() {
       .map((dispatch) => dispatch.incident_id),
   );
   await refreshIncidentPage(activeDispatchIncidentIds);
-  renderUnits(units.items); renderDispatches(dispatches.items); renderAudit(audit.items);
+  renderUnits(units.items); renderDispatches(dispatches.items);
+  await refreshAuditPage();
   fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
     "Select acknowledged incident", (item) => item.kind + " · " + item.location);
   fillSelect(byId("dispatch-unit"), units.items.filter((item) => item.status === "available"),
@@ -225,6 +252,41 @@ byId("refresh-button").addEventListener("click", async () => {
     await refresh();
     showMessage("Workspace refreshed.");
   } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+
+
+byId("audit-filter-button").addEventListener("click", async () => {
+  auditPagination.cursors = [null];
+  try {
+    await refreshAuditPage();
+    showMessage("Audit filters applied.");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+byId("audit-clear-button").addEventListener("click", async () => {
+  byId("audit-entity-type").value = "";
+  byId("audit-entity-id").value = "";
+  auditPagination.cursors = [null];
+  try {
+    await refreshAuditPage();
+    showMessage("Audit filters cleared.");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+byId("audit-previous").addEventListener("click", async () => {
+  if (auditPagination.cursors.length <= 1) return;
+  auditPagination.cursors.pop();
+  try { await refreshAuditPage(); } catch (error) { showMessage(error.message, true); }
+});
+byId("audit-next").addEventListener("click", async () => {
+  if (!auditPagination.nextCursor) return;
+  auditPagination.cursors.push(auditPagination.nextCursor);
+  try { await refreshAuditPage(); } catch (error) {
+    auditPagination.cursors.pop();
     showMessage(error.message, true);
   }
 });

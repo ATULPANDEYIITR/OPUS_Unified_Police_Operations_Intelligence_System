@@ -310,5 +310,47 @@ class OPUSStoreTests(unittest.TestCase):
         self.assertIn("idx_incidents_severity_created", [index[1] for index in indexes])
 
 
+    def test_audit_pages_are_stable_and_non_overlapping(self):
+        for index in range(7):
+            self.create_incident(kind=f"Audit page event {index}")
+
+        expected = [event["id"] for event in self.store.list_audit_events(limit=100)]
+        collected = []
+        cursor = None
+        while True:
+            page = self.store.list_audit_events_page(limit=2, cursor=cursor)
+            collected.extend(event["id"] for event in page["items"])
+            cursor = page["page"]["next_cursor"]
+            if cursor is None:
+                break
+
+        self.assertEqual(collected, expected)
+        self.assertEqual(len(collected), len(set(collected)))
+
+    def test_audit_pages_filter_by_entity_type_and_id(self):
+        incident = self.create_incident()
+        self.create_unit()
+        page = self.store.list_incident_audit_events(incident["id"], limit=10)
+        self.assertGreaterEqual(len(page["items"]), 1)
+        self.assertTrue(all(event["entity_type"] == "incident" for event in page["items"]))
+        self.assertTrue(all(event["entity_id"] == incident["id"] for event in page["items"]))
+
+    def test_incident_audit_history_requires_existing_incident(self):
+        with self.assertRaises(NotFoundError):
+            self.store.list_incident_audit_events("00000000-0000-4000-8000-000000000000")
+
+    def test_audit_page_rejects_invalid_filters_and_cursors(self):
+        for invalid_limit in (0, 101, True, "25"):
+            with self.subTest(limit=invalid_limit):
+                with self.assertRaises(ValidationError):
+                    self.store.list_audit_events_page(limit=invalid_limit)
+        with self.assertRaises(ValidationError):
+            self.store.list_audit_events_page(cursor="invalid")
+        with self.assertRaises(ValidationError):
+            self.store.list_audit_events_page(
+                entity_id="00000000-0000-4000-8000-000000000000"
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

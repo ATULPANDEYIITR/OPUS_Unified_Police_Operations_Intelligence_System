@@ -178,5 +178,47 @@ class OPUSHTTPTests(unittest.TestCase):
         self.assertIn("cursor is invalid", body["error"])
 
 
+    def test_audit_page_route_paginates_and_filters_by_record(self):
+        _, _, incident = self.call("/api/incidents", "POST", {
+            "kind": "Audit page event",
+            "severity": "low",
+            "description": "Generated audit route test.",
+            "location": "TEST-AUDIT",
+        })
+        for index in range(3):
+            self.call("/api/units", "POST", {
+                "name": f"AUDIT-UNIT-{index}",
+                "unit_type": "support",
+            })
+
+        status, _, page = self.call("/api/audit/page?limit=2")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(page["items"]), 2)
+        self.assertTrue(page["page"]["has_more"])
+        self.assertIsNotNone(page["page"]["next_cursor"])
+
+        status, _, filtered = self.call("/api/incidents/" + incident["id"] + "/audit")
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(len(filtered["items"]), 1)
+        self.assertTrue(all(item["entity_id"] == incident["id"] for item in filtered["items"]))
+
+    def test_audit_page_route_rejects_bad_filters(self):
+        status, _, body = self.call("/api/audit/page?limit=101")
+        self.assertEqual(status, 400)
+        self.assertIn("limit", body["error"])
+        status, _, body = self.call(
+            "/api/audit/page?entity_id=00000000-0000-4000-8000-000000000000"
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("entity_type is required", body["error"])
+
+    def test_incident_audit_route_returns_not_found_for_unknown_incident(self):
+        status, _, body = self.call(
+            "/api/incidents/00000000-0000-4000-8000-000000000000/audit"
+        )
+        self.assertEqual(status, 404)
+        self.assertIn("Incident was not found", body["error"])
+
+
 if __name__ == "__main__":
     unittest.main()
