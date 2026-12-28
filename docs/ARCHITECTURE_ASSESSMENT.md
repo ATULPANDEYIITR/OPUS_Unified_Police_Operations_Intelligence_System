@@ -103,7 +103,8 @@ The branch feat/opus-operational-hardening-20261228 contains these incremental a
 14. docs/openapi.json: OpenAPI 3.1 document for the supported API surface and tests/test_openapi.py: local contract checks.
 15. tests/test_frontend_accessibility.py: static HTML accessibility contract checks.
 16. scripts/benchmark_store.py and docs/PERFORMANCE.md: opt-in synthetic pagination benchmark; tests/test_store.py now checks severity index selection.
-17. Architecture assessment, development roadmap, operations instructions, observability guidance, and updated project documentation.
+17. docs/SOFTWARE_INVENTORY.md and tests/test_dependency_policy.py: runtime dependency inventory and import/external-browser-origin policy checks.
+18. Architecture assessment, development roadmap, operations instructions, observability guidance, and updated project documentation.
 
 These changes do not add public maintenance endpoints, surveillance, individual risk scoring, automated dispatch, or live police-data functionality.
 

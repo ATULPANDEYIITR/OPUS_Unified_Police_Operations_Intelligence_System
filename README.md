@@ -30,6 +30,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Machine-readable OpenAPI 3.1 contract covering all supported API routes.
 - Dashboard accessibility contract tests for labels, landmarks, navigation, and table semantics.
 - An opt-in synthetic SQLite pagination benchmark and automated index query-plan regression check.
+- Automated enforcement of the zero-third-party-runtime dependency policy.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -136,6 +137,8 @@ Unit registration example:
 
 The machine-readable OpenAPI 3.1 specification is available at [docs/openapi.json](docs/openapi.json). It documents the local-only API server, supported routes, request schemas, pagination parameters, error responses, and X-Request-ID response header. Structural contract checks run as part of the standard unittest suite.
 
+The runtime dependency inventory and package-introduction policy are recorded in [docs/SOFTWARE_INVENTORY.md](docs/SOFTWARE_INVENTORY.md). The test suite guards the application against introducing an undeclared third-party Python runtime import or external browser asset.
+
 ## Performance validation
 
 Run an opt-in benchmark against a temporary database populated with synthetic incidents:
@@ -192,6 +195,8 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 - `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
 - `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
 - `docs/openapi.json`: OpenAPI 3.1 API contract.
+- `docs/SOFTWARE_INVENTORY.md`: runtime dependency inventory and dependency introduction policy.
+- `tests/test_dependency_policy.py`: automated runtime import and external browser origin policy checks.
 - `tests/test_openapi.py`: API contract structure and route inventory checks.
 - `tests/test_frontend_accessibility.py`: static dashboard accessibility contract checks.
 - `scripts/benchmark_store.py`: opt-in synthetic SQLite pagination benchmark.

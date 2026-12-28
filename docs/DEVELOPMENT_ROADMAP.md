@@ -40,7 +40,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 22 | Errors | Consistent structured error envelope | Medium | Planned |
 | 23 | Performance | Repeatable SQLite and API benchmark suite | Medium | Implemented |
 | 24 | Delivery | Reproducible source release packaging | Medium | Planned |
-| 25 | Supply chain | Software inventory and dependency policy | Medium | Planned |
+| 25 | Supply chain | Software inventory and dependency policy | Medium | Implemented |
 | 26 | Operations | Backup lifecycle and restore procedure design | Medium | Planned |
 | 27 | Operations | Startup, shutdown, maintenance, and incident runbooks | Medium | Planned |
 | 28 | Governance | Independent production-readiness acceptance gates | High | Required before real data |
@@ -101,6 +101,14 @@ Scope: local-first synthetic-data workflow demonstrator
 - Median and p95 latency reporting.
 - SQLite query-plan verification for the severity index.
 - Automated query-plan regression check in the standard test suite.
+
+### Milestone H — Runtime dependency and software inventory
+
+- Inventory the Python and browser runtime dependencies.
+- Document pinned GitHub Actions dependencies separately from application packages.
+- Parse application Python ASTs and reject undeclared third-party imports.
+- Reject external HTTP origins in the browser entry point.
+- Document the dependency introduction review process.
 
 ## Recommended sequence
 

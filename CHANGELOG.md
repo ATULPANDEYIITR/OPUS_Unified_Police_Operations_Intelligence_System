@@ -16,6 +16,7 @@ All notable changes to OPUS are documented here.
 - OpenAPI 3.1 contract for all supported routes, request schemas, response headers, and pagination.
 - Dashboard accessibility contract tests and SQLite severity-index query-plan regression coverage.
 - Opt-in synthetic data benchmark for paginated incident retrieval with median/p95 latency output.
+- Runtime dependency inventory and automated enforcement of standard-library-only application imports.
 
 
 ## [0.1.2] - 2026-12-23

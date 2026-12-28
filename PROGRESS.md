@@ -11,18 +11,20 @@
 
 ## Completed development commits
 
-1. 63eb701c01b233c50d58fe2de54e572f604d5867 — add read-only database diagnostics, verified SQLite online backups, maintenance tests, and operations guide.
-2. a75b4b82a0b0ef1b9df8f4cc9a4d7a4afa5b8983 — add cursor-based incident filtering, dashboard pagination, schema version 3 severity index, migration/API tests, and Node.js syntax validation in CI.
-3. 244ff012ee8dd034905f977325bfad3f0477092e — strengthen diagnostics, reject symbolic-link backup destinations, and correct schema regression tests.
-4. 5216ea5c3c27f0b5200c690d4cdd7a779365847b — publish the initial architecture assessment, 28-item development roadmap, and updated repository guidance.
-5. 225555a71ed4e542e72a6de51f4d047a06941483 — add cursor-paginated audit history, incident audit timelines, record filtering, dashboard controls, and API/store regression tests.
-6. 897c78679b2952e3603e1e7f988b10f73fb93b98 — document audit pagination and incident event history.
-7. 4c28aaf74c87f1712d557efbc5d6f6185239c5c1 — add per-request correlation IDs, structured request logs, response headers, and HTTP regression tests.
-8. 99abf69607ddd46c9e98c6be9b7cfe388a21b814 — document request tracing and structured logging.
-9. 4cb50495082ecf93cff208be0980b966d65682dc — publish OpenAPI 3.1 contract and structural route/schema tests.
-10. 6afd8ee121b50cb770abe452a4f754dcd0ddb68a — document the API contract and update delivery status.
-11. 7ba15d6f56b8fc3f5f8b45813680c4c51f2d656a — add dashboard accessibility contract checks.
-12. 79ff7b15369863742b36085b8cad2c6b3eb8eae0 — add the SQLite pagination benchmark and severity-index query-plan regression test.
+1. 63eb701c01b233c50d58fe2de54e572f604d5867 — database diagnostics, verified online backups, maintenance tests, and operations guide.
+2. a75b4b82a0b0ef1b9df8f4cc9a4d7a4afa5b8983 — cursor-based incident filtering, dashboard pagination, schema version 3 severity index, migration/API tests, and JavaScript syntax validation.
+3. 244ff012ee8dd034905f977325bfad3f0477092e — diagnostics corrections, symbolic-link backup protection, and schema regression test fixes.
+4. 5216ea5c3c27f0b5200c690d4cdd7a779365847b — initial architecture assessment, 28-item roadmap, and repository guidance.
+5. 225555a71ed4e542e72a6de51f4d047a06941483 — paginated audit history, incident timelines, record filtering, dashboard controls, and API/store tests.
+6. 897c78679b2952e3603e1e7f988b10f73fb93b98 — audit-history documentation.
+7. 4c28aaf74c87f1712d557efbc5d6f6185239c5c1 — request correlation IDs, structured request logs, response headers, and HTTP regression tests.
+8. 99abf69607ddd46c9e98c6be9b7cfe388a21b814 — request tracing documentation.
+9. 4cb50495082ecf93cff208be0980b966d65682dc — OpenAPI 3.1 contract and structural route/schema tests.
+10. 6afd8ee121b50cb770abe452a4f754dcd0ddb68a — API contract documentation.
+11. 7ba15d6f56b8fc3f5f8b45813680c4c51f2d656a — dashboard accessibility contract checks.
+12. 79ff7b15369863742b36085b8cad2c6b3eb8eae0 — SQLite pagination benchmark and index query-plan regression test.
+13. a57dea588d7ea75ec9146b78a8a02eea042fb824 — accessibility and performance roadmap documentation.
+14. efba51704d1607e9f2e9243c3f02805ad5b4797d — runtime dependency policy tests and software inventory.
 
 ## Implemented capabilities
 
@@ -36,6 +38,8 @@
 - Dashboard accessibility checks for language, landmarks, unique IDs, form labels, accessible button names, and table/navigation semantics.
 - Opt-in synthetic pagination benchmark with median/p95 latency and query plan output.
 - Automated regression check that the severity-filtered incident query uses idx_incidents_severity_created.
+- Runtime import policy test enforcing Python standard library and local OPUS modules only.
+- Browser asset policy test rejecting external HTTP origins.
 - JavaScript syntax validation in the GitHub Actions matrix.
 
 ## Verification
@@ -44,7 +48,7 @@
 - Commit 63eb701's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13.
 - Commit 244ff012's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13, with 46 tests per matrix job.
 - Commit 225555a's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13, with 53 tests per matrix job.
-- The latest accessibility, performance, request-correlation, and OpenAPI commits have been pushed; their latest-head GitHub Actions run must be checked before claiming validation.
+- Later request-correlation, OpenAPI, accessibility, performance, and dependency-policy commits have been pushed; their latest-head GitHub Actions run must be checked before claiming validation.
 - The earlier a75b4b82 run failed because a migration test looked for an incident index in the dispatches table. The following commit corrected that assertion, and the corrected run passed.
 - No local test execution is claimed in this record.
 
