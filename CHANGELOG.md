@@ -14,6 +14,8 @@ All notable changes to OPUS are documented here.
 - Dashboard audit filters, page controls, and direct incident History actions.
 - Per-request random correlation IDs in response headers and structured privacy-conscious HTTP log events.
 - OpenAPI 3.1 contract for all supported routes, request schemas, response headers, and pagination.
+- Dashboard accessibility contract tests and SQLite severity-index query-plan regression coverage.
+- Opt-in synthetic data benchmark for paginated incident retrieval with median/p95 latency output.
 
 
 ## [0.1.2] - 2026-12-23

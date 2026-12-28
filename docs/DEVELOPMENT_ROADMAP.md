@@ -31,14 +31,14 @@ Scope: local-first synthetic-data workflow demonstrator
 | 13 | Security | Additional malformed-input and boundary regression tests | High | Planned |
 | 14 | CI | Coverage reporting without runtime dependencies | High | Planned |
 | 15 | CI | Security scanning suited to the standard-library stack | High | Planned |
-| 16 | Frontend | Accessibility checks for keyboard and screen-reader flows | Medium | Planned |
+| 16 | Frontend | Accessibility checks for keyboard and screen-reader flows | Medium | Implemented |
 | 17 | API | Dispatch status and history filters | Medium | Planned |
 | 18 | Reporting | Aggregate operational reporting | Medium | Pending PR #1 |
 | 19 | Reporting | Safe CSV exports with formula neutralization | Medium | Pending PR #1 |
 | 20 | Data quality | Export consistency and redaction validation | Medium | Planned |
 | 21 | Configuration | Centralized configuration validation | Medium | Planned |
 | 22 | Errors | Consistent structured error envelope | Medium | Planned |
-| 23 | Performance | Repeatable SQLite and API benchmark suite | Medium | Planned |
+| 23 | Performance | Repeatable SQLite and API benchmark suite | Medium | Implemented |
 | 24 | Delivery | Reproducible source release packaging | Medium | Planned |
 | 25 | Supply chain | Software inventory and dependency policy | Medium | Planned |
 | 26 | Operations | Backup lifecycle and restore procedure design | Medium | Planned |
@@ -87,10 +87,25 @@ Scope: local-first synthetic-data workflow demonstrator
 - Pagination, error response, and correlation-header documentation.
 - Standard-library regression tests for path inventory, local schema references, page limits, and loopback-only server declaration.
 
+### Milestone F — Dashboard accessibility guardrails
+
+- Static HTML checks for document language and main landmark.
+- Unique DOM identifier checks.
+- Accessible labels for all form controls.
+- Accessible names and explicit types for buttons.
+- Navigation landmark names and table header scope checks.
+
+### Milestone G — SQLite pagination performance baseline
+
+- Opt-in synthetic incident benchmark with configurable fixture size, page size, and iterations.
+- Median and p95 latency reporting.
+- SQLite query-plan verification for the severity index.
+- Automated query-plan regression check in the standard test suite.
+
 ## Recommended sequence
 
 1. Complete review of the existing analytics and CSV pull request independently.
-2. Add accessibility and performance regression checks.
+2. Add coverage reporting and static security scanning appropriate to the zero-third-party-dependency stack.
 3. Add request IDs and structured logs without storing sensitive payloads.
 4. Publish and validate an OpenAPI contract.
 5. Add accessibility and performance regression checks.

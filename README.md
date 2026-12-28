@@ -28,6 +28,8 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Paginated audit history with record filters and incident-specific event timelines.
 - Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
 - Machine-readable OpenAPI 3.1 contract covering all supported API routes.
+- Dashboard accessibility contract tests for labels, landmarks, navigation, and table semantics.
+- An opt-in synthetic SQLite pagination benchmark and automated index query-plan regression check.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -134,6 +136,14 @@ Unit registration example:
 
 The machine-readable OpenAPI 3.1 specification is available at [docs/openapi.json](docs/openapi.json). It documents the local-only API server, supported routes, request schemas, pagination parameters, error responses, and X-Request-ID response header. Structural contract checks run as part of the standard unittest suite.
 
+## Performance validation
+
+Run an opt-in benchmark against a temporary database populated with synthetic incidents:
+
+    python scripts/benchmark_store.py --records 500 --iterations 40 --page-size 25
+
+The command reports median and p95 query latency and verifies the severity pagination index is used. It does not establish production capacity or an operational service-level objective. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
 ## Database maintenance
 
 Check database integrity, schema compatibility, required indexes, and
@@ -183,6 +193,8 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 - `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
 - `docs/openapi.json`: OpenAPI 3.1 API contract.
 - `tests/test_openapi.py`: API contract structure and route inventory checks.
+- `tests/test_frontend_accessibility.py`: static dashboard accessibility contract checks.
+- `scripts/benchmark_store.py`: opt-in synthetic SQLite pagination benchmark.
 - `opus/validation.py`: bounded input validation and permitted state transitions.
 - `opus/static/`: dependency-free responsive dashboard.
 - `tests/`: unit, HTTP integration, incident/audit pagination, and database maintenance tests.
