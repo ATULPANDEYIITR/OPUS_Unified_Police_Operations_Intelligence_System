@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Python ${{ matrix.python-version }}
@@ -29,5 +33,7 @@ jobs:
         run: python -m compileall -q opus tests main.py
       - name: Validate frontend JavaScript syntax
         run: node --check opus/static/app.js
+      - name: Validate OpenAPI JSON syntax
+        run: python -m json.tool docs/openapi.json > /dev/null
       - name: Run tests
         run: python -m unittest discover -s tests -v
