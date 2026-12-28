@@ -352,5 +352,20 @@ class OPUSStoreTests(unittest.TestCase):
             )
 
 
+    def test_severity_filtered_pagination_uses_the_severity_index(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            plan = connection.execute(
+                "EXPLAIN QUERY PLAN SELECT * FROM incidents "
+                "WHERE severity = ? ORDER BY created_at DESC, id DESC LIMIT ?",
+                ("high", 26),
+            ).fetchall()
+
+        details = [str(row[3]) for row in plan]
+        self.assertTrue(
+            any("idx_incidents_severity_created" in detail for detail in details),
+            details,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
