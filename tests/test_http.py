@@ -145,5 +145,38 @@ class OPUSHTTPTests(unittest.TestCase):
             create_server(OPUSStore(Path(self.temp_dir.name) / "remote.sqlite3"), "0.0.0.0", 8080)
 
 
+    def test_incident_page_route_filters_and_returns_cursor_metadata(self):
+        for severity in ("low", "high", "medium"):
+            status, _, _ = self.call("/api/incidents", "POST", {
+                "kind": "Synthetic " + severity,
+                "severity": severity,
+                "description": "Generated API page test.",
+                "location": "TEST-PAGE",
+            })
+            self.assertEqual(status, 201)
+
+        status, _, page = self.call("/api/incidents/page?limit=1&severity=high")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(page["items"]), 1)
+        self.assertEqual(page["items"][0]["severity"], "high")
+        self.assertIn("has_more", page["page"])
+        self.assertIn("next_cursor", page["page"])
+
+    def test_incident_page_route_rejects_invalid_parameters(self):
+        status, _, body = self.call("/api/incidents/page?limit=101")
+        self.assertEqual(status, 400)
+        self.assertIn("limit", body["error"])
+
+        status, _, body = self.call(
+            "/api/incidents/page?status=reported&status=acknowledged"
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("Only one status value", body["error"])
+
+        status, _, body = self.call("/api/incidents/page?cursor=invalid")
+        self.assertEqual(status, 400)
+        self.assertIn("cursor is invalid", body["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

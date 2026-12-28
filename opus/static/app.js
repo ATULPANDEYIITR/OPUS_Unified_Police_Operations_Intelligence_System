@@ -1,6 +1,7 @@
 "use strict";
 const byId = (id) => document.getElementById(id);
 const messageBox = byId("app-message");
+const incidentPagination = { cursors: [null], nextCursor: null };
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -107,6 +108,24 @@ function renderAudit(items) {
     row.insertCell().textContent = event.entity_type; row.insertCell().textContent = event.entity_id;
   }
 }
+async function refreshIncidentPage(activeDispatchIncidentIds) {
+  const parameters = new URLSearchParams({ limit: "25" });
+  const status = byId("incident-status-filter").value;
+  const severity = byId("incident-severity-filter").value;
+  const cursor = incidentPagination.cursors[incidentPagination.cursors.length - 1];
+  if (status) parameters.set("status", status);
+  if (severity) parameters.set("severity", severity);
+  if (cursor) parameters.set("cursor", cursor);
+
+  const result = await request("/api/incidents/page?" + parameters.toString());
+  renderIncidents(result.items, activeDispatchIncidentIds);
+  incidentPagination.nextCursor = result.page.next_cursor;
+  byId("incident-previous").disabled = incidentPagination.cursors.length === 1;
+  byId("incident-next").disabled = !result.page.has_more;
+  byId("incident-page-indicator").textContent =
+    "Page " + String(incidentPagination.cursors.length);
+}
+
 async function refresh() {
   const [summary, incidents, units, dispatches, audit] = await Promise.all([
     request("/api/summary"), request("/api/incidents"), request("/api/units"),
@@ -121,7 +140,8 @@ async function refresh() {
       .filter((dispatch) => ["assigned", "en_route", "on_scene"].includes(dispatch.status))
       .map((dispatch) => dispatch.incident_id),
   );
-  renderIncidents(incidents.items, activeDispatchIncidentIds); renderUnits(units.items); renderDispatches(dispatches.items); renderAudit(audit.items);
+  await refreshIncidentPage(activeDispatchIncidentIds);
+  renderUnits(units.items); renderDispatches(dispatches.items); renderAudit(audit.items);
   fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
     "Select acknowledged incident", (item) => item.kind + " · " + item.location);
   fillSelect(byId("dispatch-unit"), units.items.filter((item) => item.status === "available"),
@@ -181,6 +201,7 @@ byId("incident-form").addEventListener("submit", async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form));
   await runFormAction(form, async () => {
     await request("/api/incidents", { method:"POST", body:JSON.stringify(data) });
+    incidentPagination.cursors = [null];
     form.reset();
   }, "Incident recorded.");
 });
@@ -207,4 +228,34 @@ byId("refresh-button").addEventListener("click", async () => {
     showMessage(error.message, true);
   }
 });
+
+byId("incident-filter-button").addEventListener("click", async () => {
+  incidentPagination.cursors = [null];
+  try {
+    await refresh();
+    showMessage("Incident filters applied.");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+byId("incident-previous").addEventListener("click", async () => {
+  if (incidentPagination.cursors.length <= 1) return;
+  incidentPagination.cursors.pop();
+  try {
+    await refresh();
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+byId("incident-next").addEventListener("click", async () => {
+  if (!incidentPagination.nextCursor) return;
+  incidentPagination.cursors.push(incidentPagination.nextCursor);
+  try {
+    await refresh();
+  } catch (error) {
+    incidentPagination.cursors.pop();
+    showMessage(error.message, true);
+  }
+});
+
 refresh().catch((error) => showMessage(error.message, true));

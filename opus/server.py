@@ -114,6 +114,17 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
                 self._json(200, {"status": "ok", "service": "OPUS"})
             elif parsed.path == "/api/summary":
                 self._json(200, store.summary())
+            elif parsed.path == "/api/incidents/page":
+                raw_limit = self._one(query, "limit") or "25"
+                if not raw_limit.isdecimal():
+                    raise ValidationError("limit must be an integer between 1 and 100.")
+                page = store.list_incidents_page(
+                    status=self._one(query, "status"),
+                    severity=self._one(query, "severity"),
+                    limit=int(raw_limit),
+                    cursor=self._one(query, "cursor"),
+                )
+                self._json(200, page)
             elif parsed.path == "/api/incidents":
                 self._json(200, {"items": store.list_incidents(self._one(query, "status"))})
             elif parsed.path == "/api/units":

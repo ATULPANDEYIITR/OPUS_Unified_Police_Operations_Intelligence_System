@@ -46,6 +46,18 @@
       </form>
     </section>
     <section class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Incident register</p><h2>Recent incidents</h2></div><span class="panel-index">04</span></div>
+      <div class="incident-toolbar">
+        <div class="incident-filters">
+          <label>Status<select id="incident-status-filter"><option value="">All statuses</option><option value="reported">Reported</option><option value="acknowledged">Acknowledged</option><option value="dispatched">Dispatched</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select></label>
+          <label>Severity<select id="incident-severity-filter"><option value="">All severities</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+          <button class="button button-secondary" id="incident-filter-button" type="button">Apply filters</button>
+        </div>
+        <nav class="pagination-controls" aria-label="Incident pages">
+          <button class="button button-secondary" id="incident-previous" type="button" disabled>Previous</button>
+          <span id="incident-page-indicator" aria-live="polite">Page 1</span>
+          <button class="button button-secondary" id="incident-next" type="button" disabled>Next</button>
+        </nav>
+      </div>
       <div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Next action</th></tr></thead><tbody id="incident-rows"><tr><td colspan="5" class="empty-state">No incidents recorded.</td></tr></tbody></table></div>
     </section>
     <section class="lower-grid">

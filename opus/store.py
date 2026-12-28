@@ -11,12 +11,13 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .errors import ConflictError, NotFoundError, ValidationError
+from .pagination import decode_cursor, encode_cursor
 from .validation import (
     DISPATCH_STATUSES, DISPATCH_TRANSITIONS, INCIDENT_SEVERITIES, INCIDENT_STATUSES,
     INCIDENT_TRANSITIONS, UNIT_STATUSES, UNIT_TYPES, choice_value, record_id, text_value,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def utc_now() -> str:
@@ -100,6 +101,7 @@ class OPUSStore:
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_incidents_status_created ON incidents(status, created_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_incidents_severity_created ON incidents(severity, created_at DESC, id DESC);
                 CREATE INDEX IF NOT EXISTS idx_dispatches_incident_created ON dispatches(incident_id, created_at DESC);
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_dispatches_one_active_per_unit ON dispatches(unit_id)
                     WHERE status IN ('assigned', 'en_route', 'on_scene');
@@ -163,6 +165,65 @@ class OPUSStore:
         with self._connection() as connection:
             rows = connection.execute(query, params).fetchall()
         return [dict(row) for row in rows]
+
+    def list_incidents_page(
+        self,
+        *,
+        status: object | None = None,
+        severity: object | None = None,
+        limit: object = 25,
+        cursor: object | None = None,
+    ) -> dict[str, Any]:
+        """Return a stable keyset-paginated incident page with safe filters."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValidationError("limit must be an integer between 1 and 100.")
+        status_filter = (
+            None if status is None or status == ""
+            else choice_value(status, "status", INCIDENT_STATUSES)
+        )
+        severity_filter = (
+            None if severity is None or severity == ""
+            else choice_value(severity, "severity", INCIDENT_SEVERITIES)
+        )
+        cursor_key = None if cursor is None or cursor == "" else decode_cursor(cursor)
+
+        conditions: list[str] = []
+        parameters: list[Any] = []
+        if status_filter is not None:
+            conditions.append("status = ?")
+            parameters.append(status_filter)
+        if severity_filter is not None:
+            conditions.append("severity = ?")
+            parameters.append(severity_filter)
+        if cursor_key is not None:
+            created_at, identifier = cursor_key
+            conditions.append("(created_at < ? OR (created_at = ? AND id < ?))")
+            parameters.extend((created_at, created_at, identifier))
+
+        where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
+        query = (
+            "SELECT * FROM incidents"
+            + where_clause
+            + " ORDER BY created_at DESC, id DESC LIMIT ?"
+        )
+        parameters.append(limit + 1)
+        with self._connection() as connection:
+            rows = connection.execute(query, tuple(parameters)).fetchall()
+
+        has_more = len(rows) > limit
+        items = [dict(row) for row in rows[:limit]]
+        next_cursor = (
+            encode_cursor(items[-1]["created_at"], items[-1]["id"])
+            if has_more and items else None
+        )
+        return {
+            "items": items,
+            "page": {
+                "limit": limit,
+                "has_more": has_more,
+                "next_cursor": next_cursor,
+            },
+        }
 
     def update_incident_status(self, identifier: object, status: object) -> dict[str, Any]:
         normalized, new_status = record_id(identifier), choice_value(status, "status", INCIDENT_STATUSES)
