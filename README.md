@@ -26,6 +26,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Cursor-paginated incident register with status and severity filters.
 - Read-only SQLite integrity diagnostics and verified online backups.
 - Paginated audit history with record filters and incident-specific event timelines.
+- Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -88,7 +89,7 @@ All operational choices remain with the human operator. The dashboard is not a d
 
 ## HTTP API
 
-All endpoints are served from the same local origin. Request bodies must be JSON objects. The server rejects request bodies larger than 64 KiB.
+All endpoints are served from the same local origin. Request bodies must be JSON objects. The server rejects request bodies larger than 64 KiB. Responses include an X-Request-ID header for troubleshooting correlation.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -174,6 +175,7 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 - `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, paginated audit history, and audit writes.
 - `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
 - `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
+- `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
 - `opus/validation.py`: bounded input validation and permitted state transitions.
 - `opus/static/`: dependency-free responsive dashboard.
 - `tests/`: unit, HTTP integration, incident/audit pagination, and database maintenance tests.
@@ -189,6 +191,7 @@ There is no public hosted URL or cloud deployment configured. Do not put this de
 - The default database lives under `data/`, which is ignored by Git.
 - The database is plaintext. Treat it as disposable synthetic demo data.
 - Application audit events are append-only through SQLite triggers, but a database owner can still modify the database file directly. This is not tamper-proof audit storage.
+- HTTP request logs carry correlation IDs and omit query parameters and request bodies; they are local logs, not a protected audit service.
 - No record deletion endpoint is provided. For test resets, stop the application and remove only the local demo database file.
 
 ## Troubleshooting

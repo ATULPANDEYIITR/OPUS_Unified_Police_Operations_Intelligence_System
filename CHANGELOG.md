@@ -12,6 +12,7 @@ All notable changes to OPUS are documented here.
 - SQLite schema version 3 severity index and migration regression coverage.
 - Cursor-paginated audit history, record-type/record-ID filters, and incident-specific audit timelines.
 - Dashboard audit filters, page controls, and direct incident History actions.
+- Per-request random correlation IDs in response headers and structured privacy-conscious HTTP log events.
 
 
 ## [0.1.2] - 2026-12-23

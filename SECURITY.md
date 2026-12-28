@@ -10,6 +10,7 @@ OPUS is a local development demonstrator. Use synthetic, non-identifying records
 - SQLite statements are parameterized and dispatch assignment is transactional.
 - Application audit events are append-only through database triggers.
 - The local maintenance CLI can run read-only SQLite integrity/schema checks and create verified online backups.
+- HTTP responses include correlation IDs; structured request logs intentionally omit query strings and request bodies.
 - Dashboard values are rendered as text, with a restrictive content security policy.
 - No external JavaScript, CSS, fonts, or runtime packages are loaded.
 

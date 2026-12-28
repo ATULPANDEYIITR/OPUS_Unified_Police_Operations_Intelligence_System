@@ -24,8 +24,8 @@ Scope: local-first synthetic-data workflow demonstrator
 | 6 | Database | Indexes aligned with common incident filters | High | Implemented |
 | 7 | Audit | Paginated audit history | High | Implemented |
 | 8 | Audit | Per-incident audit timeline | High | Implemented |
-| 9 | Observability | Structured request logs | High | Planned |
-| 10 | Observability | Request correlation identifiers | High | Planned |
+| 9 | Observability | Structured request logs | High | Implemented |
+| 10 | Observability | Request correlation identifiers | High | Implemented |
 | 11 | API | Formal OpenAPI 3.1 contract | High | Planned |
 | 12 | Database | Dedicated migration modules and migration tests | High | Planned |
 | 13 | Security | Additional malformed-input and boundary regression tests | High | Planned |
@@ -72,10 +72,18 @@ Scope: local-first synthetic-data workflow demonstrator
 - Dashboard audit page navigation and record filters.
 - Direct History action from each incident row.
 
+### Milestone D — Request observability
+
+- Fresh random request correlation ID for each parsed HTTP request.
+- X-Request-ID response header on successful and error responses.
+- Structured request log object containing method, path, status, duration, and request ID.
+- Query strings, request bodies, record descriptions, and unit labels excluded from request logs.
+- HTTP regression tests for identifier presence and uniqueness.
+
 ## Recommended sequence
 
 1. Complete review of the existing analytics and CSV pull request independently.
-2. Add request IDs and structured logs without storing sensitive payloads.
+2. Publish and validate an OpenAPI contract.
 3. Add request IDs and structured logs without storing sensitive payloads.
 4. Publish and validate an OpenAPI contract.
 5. Add accessibility and performance regression checks.

@@ -99,7 +99,8 @@ The branch feat/opus-operational-hardening-20261228 contains these incremental a
 10. Audit cursor helpers, audit event keyset pagination, and record type/ID filtering in the persistence layer.
 11. GET /api/audit/page and GET /api/incidents/{id}/audit with regression coverage.
 12. Dashboard audit page navigation, filter controls, and per-incident History actions.
-13. Architecture assessment, development roadmap, operations instructions, and updated project documentation.
+13. Per-request random correlation IDs, X-Request-ID headers, and structured HTTP logs without query strings or payloads.
+14. Architecture assessment, development roadmap, operations instructions, observability guidance, and updated project documentation.
 
 These changes do not add public maintenance endpoints, surveillance, individual risk scoring, automated dispatch, or live police-data functionality.
 
