@@ -96,7 +96,10 @@ The branch feat/opus-operational-hardening-20261228 contains these incremental a
 7. opus/static/app.js, index.html, and styles.css: incident filters and previous/next page controls.
 8. tests/test_store.py and tests/test_http.py: pagination, filtering, cursor validation, and schema migration regression tests.
 9. .github/workflows/ci.yml: browser JavaScript syntax validation using Node's built-in checker.
-10. Architecture assessment, development roadmap, operations instructions, and updated project documentation.
+10. Audit cursor helpers, audit event keyset pagination, and record type/ID filtering in the persistence layer.
+11. GET /api/audit/page and GET /api/incidents/{id}/audit with regression coverage.
+12. Dashboard audit page navigation, filter controls, and per-incident History actions.
+13. Architecture assessment, development roadmap, operations instructions, and updated project documentation.
 
 These changes do not add public maintenance endpoints, surveillance, individual risk scoring, automated dispatch, or live police-data functionality.
 

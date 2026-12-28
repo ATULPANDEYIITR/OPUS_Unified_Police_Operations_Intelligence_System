@@ -14,6 +14,7 @@
 1. 63eb701c01b233c50d58fe2de54e572f604d5867 — add read-only database diagnostics, verified SQLite online backups, maintenance tests, and operations guide.
 2. a75b4b82a0b0ef1b9df8f4cc9a4d7a4afa5b8983 — add cursor-based incident filtering, dashboard pagination, schema version 3 severity index, migration/API tests, and Node.js syntax validation in CI.
 3. 244ff012ee8dd034905f977325bfad3f0477092e — strengthen diagnostics, reject symbolic-link backup destinations, and correct schema regression tests.
+4. 225555a71ed4e542e72a6de51f4d047a06941483 — add cursor-paginated audit history, incident audit timelines, record filtering, dashboard controls, and API/store regression tests.
 
 ## Implemented capabilities
 
@@ -24,13 +25,18 @@
 - Cursor-based incident API pagination with status and severity filters.
 - Dashboard incident filter controls and page navigation.
 - Additive schema version 3 migration for the severity index.
+- Cursor-based audit event pagination and record type/record ID filters.
+- Incident-specific audit history endpoint and dashboard History actions.
+- Dashboard audit filters and previous/next page controls.
 - JavaScript syntax validation in the GitHub Actions matrix.
 
 ## Verification
 
 - The baseline main-branch Python matrix run completed successfully.
 - Commit 63eb701's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13.
-- Later branch commits are validated through PR #2 and its GitHub Actions checks. Consult the PR checks for the latest head status.
+- Commit 244ff012's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13, with 46 tests per matrix job.
+- The audit-history commit 225555a's CI run is pending in GitHub Actions at the time this record was updated.
+- The earlier a75b4b82 run failed because a migration test looked for an incident index in the dispatches table. The following commit corrected that assertion, and the corrected run passed.
 - No local test execution is claimed in this record.
 
 ## Safety boundary

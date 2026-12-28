@@ -26,6 +26,8 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 - [x] Add stable cursor-based incident pagination with status and severity filters.
 - [x] Add a schema-v3 severity index and additive migration regression tests.
 - [x] Add dashboard pagination controls and JavaScript syntax validation in CI.
+- [x] Add cursor-paginated audit history with validated record filters.
+- [x] Add incident-specific audit timelines and dashboard History actions.
 - [ ] Complete independent security, privacy, accessibility, load, and operational validation before any live deployment.
 - [ ] Implement identity, role-based access, encryption, protected backups, retention, and external tamper-evident audit controls before real data is allowed.
 

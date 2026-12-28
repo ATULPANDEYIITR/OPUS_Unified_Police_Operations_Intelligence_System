@@ -22,8 +22,8 @@ Scope: local-first synthetic-data workflow demonstrator
 | 4 | Database | Verified SQLite online backup utility | High | Implemented |
 | 5 | Operations | Backup verification CLI and recovery exercise guide | High | Implemented |
 | 6 | Database | Indexes aligned with common incident filters | High | Implemented |
-| 7 | Audit | Paginated audit history | High | Planned |
-| 8 | Audit | Per-incident audit timeline | High | Planned |
+| 7 | Audit | Paginated audit history | High | Implemented |
+| 8 | Audit | Per-incident audit timeline | High | Implemented |
 | 9 | Observability | Structured request logs | High | Planned |
 | 10 | Observability | Request correlation identifiers | High | Planned |
 | 11 | API | Formal OpenAPI 3.1 contract | High | Planned |
@@ -64,10 +64,18 @@ Scope: local-first synthetic-data workflow demonstrator
 - Browser previous/next navigation and filter controls.
 - JavaScript syntax validation in CI.
 
+### Milestone C — Audit history navigation
+
+- Stable descending keyset pagination on the audit event integer key.
+- Optional record-type and record-ID filters with validated values.
+- Incident-specific history retrieval that first verifies the incident exists.
+- Dashboard audit page navigation and record filters.
+- Direct History action from each incident row.
+
 ## Recommended sequence
 
 1. Complete review of the existing analytics and CSV pull request independently.
-2. Add audit event pagination and incident-specific event history.
+2. Add request IDs and structured logs without storing sensitive payloads.
 3. Add request IDs and structured logs without storing sensitive payloads.
 4. Publish and validate an OpenAPI contract.
 5. Add accessibility and performance regression checks.

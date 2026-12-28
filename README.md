@@ -25,6 +25,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - Cursor-paginated incident register with status and severity filters.
 - Read-only SQLite integrity diagnostics and verified online backups.
+- Paginated audit history with record filters and incident-specific event timelines.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -81,7 +82,7 @@ python -m opus
 3. Acknowledge the incident using its action in the incident register.
 4. Select the acknowledged incident and an available unit in the manual assignment form.
 5. Advance the dispatch status as the simulated activity progresses, or cancel an active dispatch. Completing or cancelling a dispatch releases the unit.
-6. Resolve and close the incident when appropriate. Review recent audit events for state-change history.
+6. Resolve and close the incident when appropriate. Review paginated audit history, filter by record type or identifier, or use an incident's History action to inspect its event timeline.
 
 All operational choices remain with the human operator. The dashboard is not a decision-support or risk-scoring engine.
 
@@ -104,6 +105,8 @@ All endpoints are served from the same local origin. Request bodies must be JSON
 | `POST` | `/api/incidents/{id}/dispatch` | Assign an available unit to an acknowledged incident |
 | `PATCH` | `/api/dispatches/{id}/status` | Advance or cancel a dispatch |
 | `GET` | `/api/audit?limit=50` | Read recent audit events (1–500) |
+| `GET` | `/api/audit/page` | Cursor-paginated audit events; optional `entity_type`, `entity_id`, `limit` (1–100), and opaque cursor |
+| `GET` | `/api/incidents/{id}/audit` | Cursor-paginated event history for one existing incident |
 
 Incident creation example:
 
@@ -168,12 +171,12 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 ```
 
 - `opus/server.py`: local HTTP server, API routes, request limits, and security headers.
-- `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, and audit writes.
-- `opus/pagination.py`: validated opaque keyset-pagination cursors.
+- `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, paginated audit history, and audit writes.
+- `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
 - `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
 - `opus/validation.py`: bounded input validation and permitted state transitions.
 - `opus/static/`: dependency-free responsive dashboard.
-- `tests/`: unit, HTTP integration, pagination, and database maintenance tests.
+- `tests/`: unit, HTTP integration, incident/audit pagination, and database maintenance tests.
 
 ## Deployment
 
