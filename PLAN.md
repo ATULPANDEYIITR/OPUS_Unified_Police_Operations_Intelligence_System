@@ -29,6 +29,7 @@ OPUS is a local-first demonstrator for synthetic incident recording, operational
 - [x] Add cursor-paginated audit history with validated record filters.
 - [x] Add incident-specific audit timelines and dashboard History actions.
 - [x] Add HTTP request correlation IDs and structured logs that exclude query strings and bodies.
+- [x] Publish an OpenAPI 3.1 contract and add structural API contract tests.
 - [ ] Complete independent security, privacy, accessibility, load, and operational validation before any live deployment.
 - [ ] Implement identity, role-based access, encryption, protected backups, retention, and external tamper-evident audit controls before real data is allowed.
 

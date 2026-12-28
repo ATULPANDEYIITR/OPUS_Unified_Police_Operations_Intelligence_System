@@ -26,7 +26,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 8 | Audit | Per-incident audit timeline | High | Implemented |
 | 9 | Observability | Structured request logs | High | Implemented |
 | 10 | Observability | Request correlation identifiers | High | Implemented |
-| 11 | API | Formal OpenAPI 3.1 contract | High | Planned |
+| 11 | API | Formal OpenAPI 3.1 contract | High | Implemented |
 | 12 | Database | Dedicated migration modules and migration tests | High | Planned |
 | 13 | Security | Additional malformed-input and boundary regression tests | High | Planned |
 | 14 | CI | Coverage reporting without runtime dependencies | High | Planned |
@@ -80,10 +80,17 @@ Scope: local-first synthetic-data workflow demonstrator
 - Query strings, request bodies, record descriptions, and unit labels excluded from request logs.
 - HTTP regression tests for identifier presence and uniqueness.
 
+### Milestone E — API contract publication
+
+- OpenAPI 3.1 contract in JSON format for the loopback API.
+- Request and response schemas for all 14 supported API paths.
+- Pagination, error response, and correlation-header documentation.
+- Standard-library regression tests for path inventory, local schema references, page limits, and loopback-only server declaration.
+
 ## Recommended sequence
 
 1. Complete review of the existing analytics and CSV pull request independently.
-2. Publish and validate an OpenAPI contract.
+2. Add accessibility and performance regression checks.
 3. Add request IDs and structured logs without storing sensitive payloads.
 4. Publish and validate an OpenAPI contract.
 5. Add accessibility and performance regression checks.

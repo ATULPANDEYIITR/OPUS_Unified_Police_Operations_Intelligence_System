@@ -13,6 +13,7 @@ All notable changes to OPUS are documented here.
 - Cursor-paginated audit history, record-type/record-ID filters, and incident-specific audit timelines.
 - Dashboard audit filters, page controls, and direct incident History actions.
 - Per-request random correlation IDs in response headers and structured privacy-conscious HTTP log events.
+- OpenAPI 3.1 contract for all supported routes, request schemas, response headers, and pagination.
 
 
 ## [0.1.2] - 2026-12-23

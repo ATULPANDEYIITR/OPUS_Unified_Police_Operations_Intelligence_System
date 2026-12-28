@@ -27,6 +27,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Read-only SQLite integrity diagnostics and verified online backups.
 - Paginated audit history with record filters and incident-specific event timelines.
 - Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
+- Machine-readable OpenAPI 3.1 contract covering all supported API routes.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -129,6 +130,10 @@ Unit registration example:
 }
 ```
 
+## API contract
+
+The machine-readable OpenAPI 3.1 specification is available at [docs/openapi.json](docs/openapi.json). It documents the local-only API server, supported routes, request schemas, pagination parameters, error responses, and X-Request-ID response header. Structural contract checks run as part of the standard unittest suite.
+
 ## Database maintenance
 
 Check database integrity, schema compatibility, required indexes, and
@@ -176,6 +181,8 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 - `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
 - `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
 - `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
+- `docs/openapi.json`: OpenAPI 3.1 API contract.
+- `tests/test_openapi.py`: API contract structure and route inventory checks.
 - `opus/validation.py`: bounded input validation and permitted state transitions.
 - `opus/static/`: dependency-free responsive dashboard.
 - `tests/`: unit, HTTP integration, incident/audit pagination, and database maintenance tests.

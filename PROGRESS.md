@@ -16,6 +16,7 @@
 3. 244ff012ee8dd034905f977325bfad3f0477092e — strengthen diagnostics, reject symbolic-link backup destinations, and correct schema regression tests.
 4. 225555a71ed4e542e72a6de51f4d047a06941483 — add cursor-paginated audit history, incident audit timelines, record filtering, dashboard controls, and API/store regression tests.
 5. 4c28aaf74c87f1712d557efbc5d6f6185239c5c1 — add per-request correlation IDs, structured request logs, response headers, and HTTP regression tests.
+6. 4cb50495082ecf93cff208be0980b966d65682dc — publish OpenAPI 3.1 contract and structural route/schema tests.
 
 ## Implemented capabilities
 
@@ -32,6 +33,8 @@
 - Per-request random correlation IDs returned in X-Request-ID.
 - Structured request log fields for request ID, method, path, status, and duration.
 - Request logging excludes query strings, bodies, record descriptions, and unit labels.
+- OpenAPI 3.1 contract for all supported API paths, schemas, pagination, and request ID headers.
+- Structural API contract tests integrated into unittest.
 - JavaScript syntax validation in the GitHub Actions matrix.
 
 ## Verification
@@ -39,7 +42,7 @@
 - The baseline main-branch Python matrix run completed successfully.
 - Commit 63eb701's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13.
 - Commit 244ff012's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13, with 46 tests per matrix job.
-- The audit-history and request-correlation commits have been pushed; their latest-head GitHub Actions run must be checked before claiming validation.
+- Later audit-history, request-correlation, and OpenAPI commits have been pushed; their latest-head GitHub Actions run must be checked before claiming validation.
 - The earlier a75b4b82 run failed because a migration test looked for an incident index in the dispatches table. The following commit corrected that assertion, and the corrected run passed.
 - No local test execution is claimed in this record.
 
