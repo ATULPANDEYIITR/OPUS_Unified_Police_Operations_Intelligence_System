@@ -121,6 +121,16 @@ class OPUSMaintenanceTests(unittest.TestCase):
         self.assertEqual(result, 2)
         self.assertFalse(json.loads(stderr.getvalue())["ok"])
 
+    def test_inspection_detects_missing_required_severity_index(self) -> None:
+        with sqlite3.connect(self.database) as connection:
+            connection.execute("DROP INDEX idx_incidents_severity_created")
+
+        report = inspect_database(self.database)
+
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["schema_ok"])
+        self.assertIn("idx_incidents_severity_created", report["missing_indexes"])
+
 
 if __name__ == "__main__":
     unittest.main()

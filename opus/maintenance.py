@@ -15,7 +15,7 @@ from .store import SCHEMA_VERSION
 
 REQUIRED_TABLES = ("incidents", "units", "dispatches", "audit_events")
 REQUIRED_INDEXES = {
-    "incidents": ("idx_incidents_status_created",),
+    "incidents": ("idx_incidents_status_created", "idx_incidents_severity_created"),
     "dispatches": ("idx_dispatches_incident_created", "idx_dispatches_one_active_per_unit"),
     "audit_events": ("idx_audit_created",),
 }
@@ -134,11 +134,12 @@ def create_backup(
 ) -> dict[str, Any]:
     """Create and verify an online SQLite backup before publishing it."""
     source = _existing_database(database_path)
-    destination = Path(destination_path).expanduser().resolve()
+    destination_input = Path(destination_path).expanduser()
+    if destination_input.is_symlink():
+        raise ValueError("Backup destination must not be a symbolic link.")
+    destination = destination_input.resolve()
     if source == destination:
         raise ValueError("Backup destination must differ from the source database.")
-    if destination.is_symlink():
-        raise ValueError("Backup destination must not be a symbolic link.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists() and not overwrite:
         raise FileExistsError(f"Backup already exists: {destination}")

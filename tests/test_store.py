@@ -91,12 +91,13 @@ class OPUSStoreTests(unittest.TestCase):
 
         with sqlite3.connect(self.store.database_path) as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
-            indexes = connection.execute("PRAGMA index_list(dispatches)").fetchall()
-        active_index = next(index for index in indexes if index[1] == "idx_dispatches_one_active_per_unit")
+            dispatch_indexes = connection.execute("PRAGMA index_list(dispatches)").fetchall()
+            incident_indexes = connection.execute("PRAGMA index_list(incidents)").fetchall()
+        active_index = next(index for index in dispatch_indexes if index[1] == "idx_dispatches_one_active_per_unit")
         self.assertEqual(version, 3)
         self.assertEqual(active_index[2], 1, "active-unit index must be unique")
         self.assertEqual(active_index[4], 1, "active-unit index must be partial")
-        self.assertIn("idx_incidents_severity_created", [index[1] for index in indexes])
+        self.assertIn("idx_incidents_severity_created", [index[1] for index in incident_indexes])
 
     def test_database_index_blocks_a_unit_from_two_active_dispatches(self):
         first_incident = self.create_incident(kind="First event")
