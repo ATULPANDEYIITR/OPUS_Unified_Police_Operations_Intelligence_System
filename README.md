@@ -23,6 +23,8 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
+- Cursor-paginated incident register with status and severity filters.
+- Read-only SQLite integrity diagnostics and verified online backups.
 - No third-party Python runtime dependencies or external browser assets.
 
 ## Requirements
@@ -92,6 +94,7 @@ All endpoints are served from the same local origin. Request bodies must be JSON
 | `GET` | `/api/health` | Health check |
 | `GET` | `/api/summary` | Incident and unit counts |
 | `GET` | `/api/incidents` | List incidents; optional `?status=reported` filter |
+| `GET` | `/api/incidents/page` | Cursor-paginated incidents; optional status, severity, limit (1–100), and opaque cursor filters |
 | `POST` | `/api/incidents` | Create an incident |
 | `PATCH` | `/api/incidents/{id}/status` | Advance incident status |
 | `GET` | `/api/units` | List units; optional `?status=available` filter |
@@ -122,6 +125,22 @@ Unit registration example:
 }
 ```
 
+## Database maintenance
+
+Check database integrity, schema compatibility, required indexes, and
+foreign-key consistency:
+
+    python -m opus.maintenance --db data/opus.sqlite3 check
+
+Create an online backup and verify it before publishing the file:
+
+    python -m opus.maintenance --db data/opus.sqlite3 backup ./backups/opus-backup.sqlite3
+
+Existing backup files are protected from overwrite unless the explicit
+--overwrite option is supplied. Backups are plaintext, are not uploaded or
+encrypted, and must be kept outside the Git working tree. See
+[docs/OPERATIONS.md](docs/OPERATIONS.md).
+
 ## Tests and local verification
 
 Run the full test suite from the repository root:
@@ -150,9 +169,11 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 
 - `opus/server.py`: local HTTP server, API routes, request limits, and security headers.
 - `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, and audit writes.
+- `opus/pagination.py`: validated opaque keyset-pagination cursors.
+- `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
 - `opus/validation.py`: bounded input validation and permitted state transitions.
 - `opus/static/`: dependency-free responsive dashboard.
-- `tests/`: unit and HTTP integration tests.
+- `tests/`: unit, HTTP integration, pagination, and database maintenance tests.
 
 ## Deployment
 

@@ -1,46 +1,51 @@
 # OPUS engineering progress
 
-## Current state
+## Current delivery
 
 - Repository: ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System
-- Target branch: main
-- Latest remote head before this pass: 95ed69f1df9f6de4d790009d1e417eb82cffbf71.
-- Backup branch: backup-before-agent at the original repository head.
-- Previous application refinement: b4b7061d98efd79aee3af3d3d8315aa9544b818f.
+- Baseline branch: main
+- Baseline commit: fa30193b135c44478bddffcfd1f84340d98c9378
+- Development branch: feat/opus-operational-hardening-20261228
+- Development pull request: #2 (draft, targeting main)
+- Existing pull request #1 for aggregate analytics and CSV exports remains open and unchanged.
 
-## Previous verification
+## Completed development commits
 
-- GitHub Actions passed on Python 3.11, 3.12, and 3.13 for the previous application refinement and latest documentation commit.
-- The current source checkout passed 26 unit/integration tests before this pass.
-- JavaScript syntax validation passed with Node.js 22.16.0.
+1. 63eb701c01b233c50d58fe2de54e572f604d5867 — add read-only database diagnostics, verified SQLite online backups, maintenance tests, and operations guide.
+2. a75b4b82a0b0ef1b9df8f4cc9a4d7a4afa5b8983 — add cursor-based incident filtering, dashboard pagination, schema version 3 severity index, migration/API tests, and Node.js syntax validation in CI.
+3. 244ff012ee8dd034905f977325bfad3f0477092e — strengthen diagnostics, reject symbolic-link backup destinations, and correct schema regression tests.
 
-## Current refinement pass
+## Implemented capabilities
 
-- [x] Add SQLite partial unique index to enforce one active dispatch per unit.
-- [x] Bump schema version to 2 and migrate version-1 databases additively.
-- [x] Translate uniqueness conflicts into safe domain conflict responses.
-- [x] Add a concurrency test for simultaneous dispatch assignment and incident resolution.
-- [x] Add regression tests for schema migration and database-level uniqueness.
-- [x] Update README, changelog, plan, package version, and this progress record.
+- Read-only SQLite integrity and foreign-key checks.
+- Schema version, required table, index, and audit-trigger verification.
+- Verified online backups with row-count comparison.
+- Explicit backup overwrite opt-in and atomic publication after verification.
+- Cursor-based incident API pagination with status and severity filters.
+- Dashboard incident filter controls and page navigation.
+- Additive schema version 3 migration for the severity index.
+- JavaScript syntax validation in the GitHub Actions matrix.
 
-## Verification for this pass
+## Verification
 
-- Python compile check: passed.
-- Unit/integration tests: 29 passed on Python 3.13.5.
-- JavaScript syntax validation: passed with Node.js 22.16.0.
-- Remote commit and GitHub Actions verification: pending.
+- The baseline main-branch Python matrix run completed successfully.
+- Commit 63eb701's pull-request CI run completed successfully on Python 3.11, 3.12, and 3.13.
+- Later branch commits are validated through PR #2 and its GitHub Actions checks. Consult the PR checks for the latest head status.
+- No local test execution is claimed in this record.
 
 ## Safety boundary
 
-- Python 3.11+ standard library and SQLite remain the supported local stack.
-- HTTP binds to loopback only. Do not expose this unauthenticated demonstrator to a network.
-- Use synthetic, non-identifying data only. SQLite data remains plaintext.
-- Dispatch choices remain manual and human-directed. No automated dispatch selection, suspect scoring, surveillance, or predictive enforcement is included.
+- Local loopback binding only.
+- Synthetic, non-identifying data only.
+- No authentication, authorization, encryption at rest, protected backup storage, or external immutable audit service is implemented.
+- The database and generated backups are plaintext.
+- A successful SQLite integrity check does not prove authenticity or tamper resistance.
+- Do not expose OPUS to a LAN, public internet, reverse proxy, or live operational environment.
 
-## Remaining production gates
+## Remaining gates
 
-- [ ] Independent security, privacy, accessibility, load, and operational validation.
-- [ ] Authentication, role-based access, encryption, protected backups, retention, and external tamper-evident audit storage before real data is allowed.
-- [ ] Fresh clone verification when outbound DNS/network access is available.
-- [ ] Release tag creation if tag-write capability becomes available.
-- [ ] Formal agency approval before any real operational use.
+- Independent security, privacy, accessibility, and performance validation.
+- Authentication and least-privilege authorization before any real-data consideration.
+- Encryption and key management for databases and backups.
+- External tamper-evident audit storage and approved retention controls.
+- Tested recovery procedures and formal agency acceptance.

@@ -2,6 +2,16 @@
 
 All notable changes to OPUS are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Read-only SQLite integrity diagnostics and verified online backup utility.
+- Stable cursor-based incident pagination with status and severity filters.
+- Responsive incident register page controls and JavaScript syntax validation in CI.
+- SQLite schema version 3 severity index and migration regression coverage.
+
+
 ## [0.1.2] - 2026-12-23
 
 ### Fixed

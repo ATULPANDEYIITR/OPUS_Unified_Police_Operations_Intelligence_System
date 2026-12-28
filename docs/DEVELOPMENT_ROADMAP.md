@@ -1,0 +1,80 @@
+# OPUS development roadmap
+
+Updated: 2026-12-28  
+Scope: local-first synthetic-data workflow demonstrator
+
+## Guiding constraints
+
+- Preserve the existing Python standard-library, SQLite, and vanilla browser stack unless a measured requirement justifies a change.
+- Keep all incident and unit choices human-directed.
+- Do not introduce suspect or person-level risk scores, predictive enforcement, facial recognition, individual surveillance, or automatic dispatch.
+- Keep the current server loopback-only and synthetic-data-only.
+- Do not imply production readiness until the release gates in SECURITY.md have been independently satisfied.
+- Treat PR #1's aggregate analytics and CSV work as a separate pending stream; do not duplicate or merge it automatically.
+
+## Prioritized opportunities
+
+| # | Area | Opportunity | Priority | Status |
+|---:|---|---|---|---|
+| 1 | API | Stable cursor-based incident pagination | High | Implemented |
+| 2 | API | Status and severity filtering | High | Implemented |
+| 3 | Database | Read-only integrity and foreign-key diagnostics | High | Implemented |
+| 4 | Database | Verified SQLite online backup utility | High | Implemented |
+| 5 | Operations | Backup verification CLI and recovery exercise guide | High | Implemented |
+| 6 | Database | Indexes aligned with common incident filters | High | Implemented |
+| 7 | Audit | Paginated audit history | High | Planned |
+| 8 | Audit | Per-incident audit timeline | High | Planned |
+| 9 | Observability | Structured request logs | High | Planned |
+| 10 | Observability | Request correlation identifiers | High | Planned |
+| 11 | API | Formal OpenAPI 3.1 contract | High | Planned |
+| 12 | Database | Dedicated migration modules and migration tests | High | Planned |
+| 13 | Security | Additional malformed-input and boundary regression tests | High | Planned |
+| 14 | CI | Coverage reporting without runtime dependencies | High | Planned |
+| 15 | CI | Security scanning suited to the standard-library stack | High | Planned |
+| 16 | Frontend | Accessibility checks for keyboard and screen-reader flows | Medium | Planned |
+| 17 | API | Dispatch status and history filters | Medium | Planned |
+| 18 | Reporting | Aggregate operational reporting | Medium | Pending PR #1 |
+| 19 | Reporting | Safe CSV exports with formula neutralization | Medium | Pending PR #1 |
+| 20 | Data quality | Export consistency and redaction validation | Medium | Planned |
+| 21 | Configuration | Centralized configuration validation | Medium | Planned |
+| 22 | Errors | Consistent structured error envelope | Medium | Planned |
+| 23 | Performance | Repeatable SQLite and API benchmark suite | Medium | Planned |
+| 24 | Delivery | Reproducible source release packaging | Medium | Planned |
+| 25 | Supply chain | Software inventory and dependency policy | Medium | Planned |
+| 26 | Operations | Backup lifecycle and restore procedure design | Medium | Planned |
+| 27 | Operations | Startup, shutdown, maintenance, and incident runbooks | Medium | Planned |
+| 28 | Governance | Independent production-readiness acceptance gates | High | Required before real data |
+
+## Implemented milestones
+
+### Milestone A — Database operational maintenance
+
+- Read-only integrity and foreign-key checks.
+- Required schema, index, and audit-trigger checks.
+- Verified SQLite online backup.
+- Explicit overwrite protection.
+- Maintenance unit tests and operating guide.
+
+### Milestone B — Scalable incident register
+
+- Opaque URL-safe cursor validation.
+- Stable keyset pagination ordered by creation time and UUID.
+- Status and severity filters.
+- Severity index and schema version 3 migration.
+- Browser previous/next navigation and filter controls.
+- JavaScript syntax validation in CI.
+
+## Recommended sequence
+
+1. Complete review of the existing analytics and CSV pull request independently.
+2. Add audit event pagination and incident-specific event history.
+3. Add request IDs and structured logs without storing sensitive payloads.
+4. Publish and validate an OpenAPI contract.
+5. Add accessibility and performance regression checks.
+6. Add security scanning and coverage reporting with pinned, maintained tooling.
+7. Conduct a second architecture and security review.
+8. Keep live-data deployment blocked until identity, authorization, encryption, independent audit, retention, recovery, legal/privacy, and acceptance requirements are met.
+
+## Explicitly excluded
+
+The roadmap does not include automated dispatch selection, predictive policing, suspect scoring, facial recognition, biometric identification, person-level surveillance, or enforcement recommendations. These capabilities are outside the demonstrator's stated purpose and safety boundary.
