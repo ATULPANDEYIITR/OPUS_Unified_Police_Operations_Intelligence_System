@@ -30,7 +30,7 @@ GitHub Actions dependencies are separate from application runtime dependencies.
 The runner image and tools it supplies are managed by the GitHub-hosted runner
 environment and can change over time.
 
-## Dependency introduction policy
+## Runtime dependency policy
 
 Before introducing a third-party runtime or development dependency:
 
