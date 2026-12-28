@@ -45,6 +45,12 @@ class OPUSHTTPTests(unittest.TestCase):
         self.assertEqual(body["status"], "ok")
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        first_request_id = headers["X-Request-ID"]
+        self.assertRegex(first_request_id, r"^[0-9a-f]{32}$")
+        second_status, second_headers, _ = self.call("/api/health")
+        self.assertEqual(second_status, 200)
+        self.assertRegex(second_headers["X-Request-ID"], r"^[0-9a-f]{32}$")
+        self.assertNotEqual(first_request_id, second_headers["X-Request-ID"])
 
     def test_dashboard_assets_are_served(self):
         with urlopen(self.base + "/", timeout=5) as response:
@@ -101,6 +107,7 @@ class OPUSHTTPTests(unittest.TestCase):
         status, headers, body = self.call("/api/health", "TRACE")
         self.assertEqual(status, 501)
         self.assertEqual(body["error"], "HTTP method is not supported.")
+        self.assertRegex(headers["X-Request-ID"], r"^[0-9a-f]{32}$")
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
 
     def test_invalid_json_and_content_type_are_rejected(self):
