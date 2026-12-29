@@ -1,8 +1,9 @@
-"""Local SQLite diagnostics and verified backup utilities."""
+"""Local SQLite diagnostics and verified backup/recovery utilities."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -126,27 +127,38 @@ def inspect_database(database_path: str | Path) -> dict[str, Any]:
         connection.close()
 
 
-def create_backup(
-    database_path: str | Path,
+def _sha256_file(path: Path) -> str:
+    """Return a streaming SHA-256 digest for a completed database artifact."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source_file:
+        for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _publish_verified_database(
+    source: Path,
     destination_path: str | Path,
     *,
-    overwrite: bool = False,
+    overwrite: bool,
+    operation: str,
 ) -> dict[str, Any]:
-    """Create and verify an online SQLite backup before publishing it."""
-    source = _existing_database(database_path)
+    """Copy a verified SQLite database and atomically publish the checked copy."""
     destination_input = Path(destination_path).expanduser()
     if destination_input.is_symlink():
-        raise ValueError("Backup destination must not be a symbolic link.")
+        raise ValueError(f"{operation} destination must not be a symbolic link.")
     destination = destination_input.resolve()
     if source == destination:
-        raise ValueError("Backup destination must differ from the source database.")
+        raise ValueError(f"{operation} destination must differ from the source database.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists() and not overwrite:
-        raise FileExistsError(f"Backup already exists: {destination}")
+        raise FileExistsError(f"Destination already exists: {destination}")
 
     source_report = inspect_database(source)
     if not source_report["ok"]:
-        raise RuntimeError("Refusing to back up a database that failed integrity or schema checks.")
+        raise RuntimeError(
+            f"Refusing to {operation} from a database that failed integrity or schema checks."
+        )
 
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent
@@ -167,11 +179,11 @@ def create_backup(
             target_connection.close()
             source_connection.close()
 
-        backup_report = inspect_database(temporary)
-        if not backup_report["ok"]:
-            raise RuntimeError("The generated backup did not pass verification.")
-        if backup_report["row_counts"] != source_report["row_counts"]:
-            raise RuntimeError("Backup verification found a row-count mismatch.")
+        copied_report = inspect_database(temporary)
+        if not copied_report["ok"]:
+            raise RuntimeError(f"The generated {operation} copy did not pass verification.")
+        if copied_report["row_counts"] != source_report["row_counts"]:
+            raise RuntimeError(f"{operation.capitalize()} verification found a row-count mismatch.")
         try:
             os.chmod(temporary, 0o600)
         except OSError:
@@ -187,12 +199,13 @@ def create_backup(
         return {
             "ok": True,
             "source": str(source),
-            "backup": str(destination),
+            "destination": str(destination),
             "bytes": destination.stat().st_size,
-            "schema_version": backup_report["schema_version"],
-            "row_counts": backup_report["row_counts"],
-            "integrity_check": backup_report["integrity_check"],
-            "foreign_keys_ok": backup_report["foreign_keys_ok"],
+            "sha256": _sha256_file(destination),
+            "schema_version": copied_report["schema_version"],
+            "row_counts": copied_report["row_counts"],
+            "integrity_check": copied_report["integrity_check"],
+            "foreign_keys_ok": copied_report["foreign_keys_ok"],
         }
     except Exception:
         temporary.unlink(missing_ok=True)
@@ -201,9 +214,43 @@ def create_backup(
         raise
 
 
+def create_backup(
+    database_path: str | Path,
+    destination_path: str | Path,
+    *,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+    """Create and verify an online SQLite backup before publishing it."""
+    source = _existing_database(database_path)
+    result = _publish_verified_database(
+        source, destination_path, overwrite=overwrite, operation="back up"
+    )
+    result["backup"] = result.pop("destination")
+    return result
+
+
+def restore_backup(
+    backup_path: str | Path,
+    destination_path: str | Path,
+    *,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+    """Restore a verified backup to a separate database path.
+
+    The source backup is opened read-only and is never modified. The destination
+    is published only after integrity, schema, foreign-key, and row-count checks.
+    """
+    source = _existing_database(backup_path)
+    result = _publish_verified_database(
+        source, destination_path, overwrite=overwrite, operation="restore"
+    )
+    result["restored_to"] = result.pop("destination")
+    return result
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run local OPUS SQLite diagnostics and backup verification."
+        description="Run local OPUS SQLite diagnostics, backup, and recovery verification."
     )
     parser.add_argument(
         "--db",
@@ -215,6 +262,15 @@ def _build_parser() -> argparse.ArgumentParser:
     backup_parser = commands.add_parser("backup", help="Create a verified SQLite backup.")
     backup_parser.add_argument("destination", help="Backup destination path.")
     backup_parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace an existing destination after successful verification.",
+    )
+    restore_parser = commands.add_parser(
+        "restore", help="Restore a verified backup to a separate database path."
+    )
+    restore_parser.add_argument("destination", help="Restore destination database path.")
+    restore_parser.add_argument(
         "--overwrite",
         action="store_true",
         help="Replace an existing destination after successful verification.",
@@ -235,8 +291,10 @@ def main(
     try:
         if args.command == "check":
             result = inspect_database(args.db)
-        else:
+        elif args.command == "backup":
             result = create_backup(args.db, args.destination, overwrite=args.overwrite)
+        else:
+            result = restore_backup(args.db, args.destination, overwrite=args.overwrite)
         print(json.dumps(result, indent=2, sort_keys=True), file=output_stream)
         return 0 if result["ok"] else 2
     except (OSError, sqlite3.DatabaseError, RuntimeError, ValueError) as error:
