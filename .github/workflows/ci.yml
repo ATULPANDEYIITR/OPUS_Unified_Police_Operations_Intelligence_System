@@ -35,5 +35,9 @@ jobs:
         run: node --check opus/static/app.js
       - name: Validate OpenAPI JSON syntax
         run: python -m json.tool docs/openapi.json > /dev/null
-      - name: Run tests
-        run: python -m unittest discover -s tests -v
+      - name: Run Bandit static security analysis
+        run: python -m bandit -r opus scripts --severity-level medium --confidence-level medium
+      - name: Run test suite with branch coverage
+        run: python -m coverage run --branch -m unittest discover -s tests -v
+      - name: Enforce application coverage threshold
+        run: python -m coverage report --show-missing --fail-under=70

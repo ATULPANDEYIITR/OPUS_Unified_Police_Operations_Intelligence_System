@@ -166,12 +166,20 @@ The restore command validates the source and the copied destination, compares ro
 
 ## Tests and local verification
 
-Run the full test suite from the repository root:
+Install the pinned development-only quality tools, then run the same checks used by CI:
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python -m compileall -q opus tests main.py
-python -m unittest discover -s tests -v
+python -m bandit -r opus scripts --severity-level medium --confidence-level medium
+python -m coverage run --branch -m unittest discover -s tests -v
+python -m coverage report --show-missing --fail-under=70
 ```
+
+The development requirements are not needed to run OPUS. The application remains
+standard-library-only. CI enforces a 70% combined statement/branch coverage
+threshold for the `opus` package and runs Bandit against application and
+repository scripts. See [docs/QUALITY_GATES.md](docs/QUALITY_GATES.md).
 
 The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, strict JSON decoding, duplicate-key and non-finite-number rejection, deep-nesting handling, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
 

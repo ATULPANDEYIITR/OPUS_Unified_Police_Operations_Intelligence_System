@@ -110,3 +110,12 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Focused local validation of the new decoder: 11 tests passed; `compileall` passed for the isolated module and its tests.
 - Full-project local validation was not possible because the execution environment could not resolve `github.com` for a checkout. The full Python 3.11/3.12/3.13 GitHub Actions result for this branch must be checked before treating the milestone as validated.
 - No existing pull request was merged, closed, rebased, or modified.
+
+## Follow-up milestone — coverage and static security gates (2026-12-29)
+
+- Development branch: `feat/opus-quality-gates-20261229`, stacked on `feat/opus-strict-json-ingress-20261229`.
+- Added direct-pinned development-only tooling: Coverage.py 7.18.1 and Bandit 1.9.4. OPUS runtime dependencies remain unchanged.
+- Added branch-aware coverage measurement for the `opus` package, with a 70% combined coverage floor.
+- Added Bandit CI analysis for `opus/` and `scripts/`, with medium severity and confidence thresholds.
+- Added pip caching keyed by `requirements-dev.txt`, local quality-gate instructions, and software inventory/roadmap/changelog updates.
+- Coverage and static security gate results are pending the new branch's GitHub Actions run. No coverage percentage or scanner outcome is claimed at this point.

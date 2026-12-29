@@ -49,9 +49,13 @@ library implementation is sufficient.
 
 The unittest suite parses the Python application package and rejects imports
 outside the standard library or local OPUS modules. It also verifies that the
-browser entry point does not load external HTTP origins. These checks protect
-the current zero-third-party-runtime policy; they are not a general software
-composition analysis or vulnerability scanner.
+browser entry point does not load external HTTP origins. Coverage.py runs the
+full suite with branch measurement and enforces a 70% combined application
+coverage threshold. Bandit scans the application and repository scripts for
+medium-or-higher severity findings at medium-or-higher confidence. These checks
+protect the current zero-third-party-runtime policy; they are not a complete
+software composition analysis, dependency vulnerability scanner, or
+penetration test.
 
 ## Known limitations
 

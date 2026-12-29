@@ -120,6 +120,14 @@ Scope: local-first synthetic-data workflow demonstrator
 - Keep the existing 64 KiB request-body limit and top-level JSON-object contract.
 - Add isolated parser tests and HTTP-level regression cases; no runtime dependency is added.
 
+### Milestone J — Coverage and static security quality gates
+
+- Pin development-only `coverage` and `bandit` tools separately from the application runtime.
+- Measure branch-aware coverage across the `opus` package and fail CI below 70%.
+- Run Bandit against application and repository scripts with medium severity and confidence floors.
+- Cache the pinned development tool installation in GitHub Actions.
+- Document local commands, scope, exclusions, and the limits of these automated checks.
+
 ## Recommended sequence
 
 1. Complete review of the existing analytics and CSV pull request independently.

@@ -6,6 +6,7 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
+- Pinned development-only coverage and Bandit tooling, a 70% branch-aware application coverage gate, and medium-severity static security analysis in CI.
 - Strict JSON ingress for API request objects, including duplicate-key rejection, finite-number enforcement, Unicode scalar validation, and safe handling of excessive nesting.
 - Verified SQLite backup recovery to a separate destination, with read-only source validation, destination integrity/schema checks, row-count comparison, atomic publication, explicit overwrite protection, and SHA-256 artifact digests.
 - Read-only SQLite integrity diagnostics and verified online backup utility.
