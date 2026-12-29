@@ -51,6 +51,23 @@ class OPUSLiveDashboardTests(unittest.TestCase):
         for state in ("assigned", "en_route", "on_scene", "completed", "cancelled"):
             self.assertIn(f'key:"{state}", count:summary.dispatches.{state}', SCRIPT)
 
+    def test_bounded_form_fields_have_reset_aware_character_counters(self):
+        counter_pairs = (
+            ("kind", "kind-counter"),
+            ("location", "location-counter"),
+            ("description", "description-counter"),
+            ("name", "unit-name-counter"),
+            ("notes", "dispatch-notes-counter"),
+        )
+        for field_name, counter_id in counter_pairs:
+            with self.subTest(field=field_name):
+                self.assertIn(f'aria-describedby="{counter_id}"', HTML)
+                self.assertIn(f'id="{counter_id}"', HTML)
+        self.assertIn("function bindCharacterCounter(field, counter)", SCRIPT)
+        self.assertIn('field.addEventListener("input", update)', SCRIPT)
+        self.assertIn('field.form.addEventListener("reset"', SCRIPT)
+        self.assertIn('counter.classList.toggle("near-limit"', SCRIPT)
+
     def test_unit_roster_filter_is_labeled_and_filters_current_records(self):
         self.assertIn('id="unit-status-filter"', HTML)
         self.assertIn('Unit status<select id="unit-status-filter"', HTML)

@@ -54,16 +54,16 @@
     <section class="workspace-grid">
       <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Intake</p><h2>Record an incident</h2></div><span class="panel-index">01</span></div>
         <form id="incident-form" class="form-grid">
-          <label>Incident category<input name="kind" maxlength="80" required placeholder="e.g. Traffic collision"></label>
+          <label>Incident category<input name="kind" maxlength="80" required placeholder="e.g. Traffic collision" aria-describedby="kind-counter"><small class="field-counter" id="kind-counter" aria-live="off">0 / 80 characters</small></label>
           <label>Severity<select name="severity" required><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
-          <label class="full-width">Location reference<input name="location" maxlength="200" required placeholder="Use a synthetic or non-identifying reference"></label>
-          <label class="full-width">Brief description<textarea name="description" maxlength="2000" rows="3" required placeholder="Describe the event without personal information"></textarea></label>
+          <label class="full-width">Location reference<input name="location" maxlength="200" required placeholder="Use a synthetic or non-identifying reference" aria-describedby="location-counter"><small class="field-counter" id="location-counter" aria-live="off">0 / 200 characters</small></label>
+          <label class="full-width">Brief description<textarea name="description" maxlength="2000" rows="3" required placeholder="Describe the event without personal information" aria-describedby="description-counter"></textarea><small class="field-counter" id="description-counter" aria-live="off">0 / 2000 characters</small></label>
           <div class="form-actions full-width"><button class="button button-primary" type="submit">Save incident</button></div>
         </form>
       </article>
       <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Resources</p><h2>Register a unit</h2></div><span class="panel-index">02</span></div>
         <form id="unit-form" class="form-grid">
-          <label>Unit identifier<input name="name" maxlength="80" required placeholder="e.g. PATROL-01"></label>
+          <label>Unit identifier<input name="name" maxlength="80" required placeholder="e.g. PATROL-01" aria-describedby="unit-name-counter"><small class="field-counter" id="unit-name-counter" aria-live="off">0 / 80 characters</small></label>
           <label>Unit type<select name="unit_type" required><option value="patrol">Patrol</option><option value="traffic">Traffic</option><option value="investigation">Investigation</option><option value="command">Command</option><option value="support">Support</option></select></label>
           <p class="helper full-width">Use a non-personal unit label. Personnel records are outside this demonstrator's scope.</p>
           <div class="form-actions full-width"><button class="button button-primary" type="submit">Register unit</button></div>
@@ -74,7 +74,7 @@
       <form id="dispatch-form" class="dispatch-form">
         <label>Incident<select id="dispatch-incident" name="incident_id" required><option value="">Select acknowledged incident</option></select></label>
         <label>Available unit<select id="dispatch-unit" name="unit_id" required><option value="">Select available unit</option></select></label>
-        <label>Dispatch note (optional)<input name="notes" maxlength="500" placeholder="Note without personal data"></label>
+        <label>Dispatch note (optional)<input name="notes" maxlength="500" placeholder="Note without personal data" aria-describedby="dispatch-notes-counter"><small class="field-counter" id="dispatch-notes-counter" aria-live="off">0 / 500 characters</small></label>
         <button class="button button-primary" type="submit">Create dispatch</button>
       </form>
     </section>

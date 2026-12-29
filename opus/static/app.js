@@ -70,6 +70,27 @@ function fillSelect(select, items, emptyLabel, labelFor) {
   select.replaceChildren(new Option(emptyLabel, ""));
   for (const item of items) select.add(new Option(labelFor(item), item.id));
 }
+function bindCharacterCounter(field, counter) {
+  if (!field || !counter) return;
+  const maximum = field.maxLength;
+  const update = () => {
+    const length = field.value.length;
+    counter.textContent = String(length) + " / " + String(maximum) + " characters";
+    counter.classList.toggle("near-limit", maximum - length <= Math.max(5, Math.ceil(maximum * 0.1)));
+  };
+  field.addEventListener("input", update);
+  if (field.form) field.form.addEventListener("reset", () => window.setTimeout(update, 0));
+  update();
+}
+
+[
+  [byId("incident-form").elements.namedItem("kind"), byId("kind-counter")],
+  [byId("incident-form").elements.namedItem("location"), byId("location-counter")],
+  [byId("incident-form").elements.namedItem("description"), byId("description-counter")],
+  [byId("unit-form").elements.namedItem("name"), byId("unit-name-counter")],
+  [byId("dispatch-form").elements.namedItem("notes"), byId("dispatch-notes-counter")],
+].forEach(([field, counter]) => bindCharacterCounter(field, counter));
+
 function nextIncidentAction(status) {
   const next = { reported:"acknowledged", acknowledged:"resolved", dispatched:"resolved", resolved:"closed" };
   return next[status] || null;
