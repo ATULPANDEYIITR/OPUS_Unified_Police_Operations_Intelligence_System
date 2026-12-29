@@ -159,4 +159,4 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Added live character counters to incident category, location, description, unit identifier, and dispatch-note fields.
 - Added near-limit visual feedback, `aria-describedby` associations, and reset-aware counter updates.
 - Added static regression checks for counter bindings and form reset behavior.
-- Final integrated dashboard run [#52447875670](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52447875670) passed on Python 3.11, 3.12, and 3.13 with 108 tests per version and 85.5% branch-aware application coverage. Compilation, JavaScript syntax, OpenAPI validation, Bandit, and the 70% coverage gate all passed.
+- Final branch-head CI run [#52448081242](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52448081242) passed on Python 3.11, 3.12, and 3.13 with 108 tests per version and 85.5% branch-aware application coverage. Compilation, JavaScript syntax, OpenAPI validation, Bandit, and the 70% coverage gate all passed.
