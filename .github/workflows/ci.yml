@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, feat/opus-operational-hardening-20261228]
+    branches: [main, "feat/opus-*"]
   workflow_dispatch:
 
 permissions:

@@ -6,6 +6,7 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
+- Strict JSON ingress for API request objects, including duplicate-key rejection, finite-number enforcement, Unicode scalar validation, and safe handling of excessive nesting.
 - Verified SQLite backup recovery to a separate destination, with read-only source validation, destination integrity/schema checks, row-count comparison, atomic publication, explicit overwrite protection, and SHA-256 artifact digests.
 - Read-only SQLite integrity diagnostics and verified online backup utility.
 - Stable cursor-based incident pagination with status and severity filters.

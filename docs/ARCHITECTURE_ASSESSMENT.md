@@ -126,3 +126,39 @@ No local test execution is claimed in this report. GitHub Actions is the executi
 - Agency approval and operational acceptance.
 
 OPUS remains a synthetic-data-only local demonstrator.
+
+## Follow-up assessment — 2026-12-29
+
+Assessment ref: `feat/opus-verified-backup-recovery-20261229` at `134b3543d588baf21e7fa390ce90428f114a8f1e`.
+
+### Current repository snapshot
+
+- 34 tracked files across the Python application, browser assets, tests, GitHub Actions, and engineering documentation.
+- Runtime stack: Python 3.11+, standard-library `ThreadingHTTPServer`, SQLite, and vanilla HTML/CSS/JavaScript.
+- No third-party Python runtime dependency, package manager lockfile, frontend build tool, container image, or hosted deployment manifest.
+- 14 documented API paths, including incident and audit cursor pagination, and a loopback-only OpenAPI server declaration.
+- Six test modules before the strict-ingress milestone, covering persistence, HTTP integration, maintenance/recovery, OpenAPI, frontend accessibility, and dependency policy.
+- Latest pre-change PR #3 CI run #52443387446 passed on Python 3.11, 3.12, and 3.13, with 74 tests in each matrix job.
+
+### Confirmed strengths
+
+- Additive SQLite schema versioning, transaction boundaries, integrity constraints, uniqueness enforcement, and keyset pagination.
+- Verified backup and separate-destination recovery with integrity/schema/foreign-key checks, row-count verification, overwrite protection, and SHA-256 byte-integrity digests.
+- HTTP request-size bounds, loopback-only binding, security headers, correlation IDs, privacy-conscious request logs, and a published OpenAPI contract.
+- Accessible dashboard contract checks, SQL query-plan regression checks, synthetic performance benchmarking, and an enforced standard-library runtime dependency policy.
+
+### Confirmed limitations and release blockers
+
+- No user authentication, authorization/RBAC, multi-tenant isolation, TLS, encryption at rest, encrypted backup storage, external immutable audit, or retention/deletion governance.
+- No coverage threshold, dedicated static security analysis, deployment container, production hosting configuration, or formal release process.
+- Database audit triggers do not protect against a privileged operator who can rewrite the SQLite database file.
+- The server, persistence layer, and dashboard remain concentrated modules; a migration package and finer service boundaries are still candidates for measured refactoring.
+- These limitations prohibit real police/personal data and network exposure. They are not solved by passing CI.
+
+### New issue found during HTTP ingress review
+
+The HTTP handler used Python's default `json.loads` behavior. That decoder accepts duplicate object member names using the last value, accepts non-standard `NaN`/`Infinity` constants by default, and can raise `RecursionError` for deeply nested input. The handler did not classify those parser failures as validation errors. The strict-ingress milestone adds a standard-library decoder and regression tests while retaining the existing request size limit and API shape.
+
+### Review and branch state
+
+PR #1 (aggregate analytics/CSV), PR #2 (operational hardening), and PR #3 (verified backup recovery) were observed open at assessment time. PR #2 and PR #3 remain separate draft review boundaries; none was merged or rewritten as part of this follow-up.

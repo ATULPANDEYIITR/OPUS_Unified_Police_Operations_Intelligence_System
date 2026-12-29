@@ -1,6 +1,6 @@
 # OPUS development roadmap
 
-Updated: 2026-12-28  
+Updated: 2026-12-29  
 Scope: local-first synthetic-data workflow demonstrator
 
 ## Guiding constraints
@@ -44,6 +44,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 26 | Operations | Backup lifecycle and restore procedure design | Medium | Planned |
 | 27 | Operations | Startup, shutdown, maintenance, and incident runbooks | Medium | Planned |
 | 28 | Governance | Independent production-readiness acceptance gates | High | Required before real data |
+| 29 | API security | Strict JSON object parsing and malformed-input regression coverage | High | Implemented in strict-ingress branch |
 
 ## Implemented milestones
 
@@ -109,6 +110,15 @@ Scope: local-first synthetic-data workflow demonstrator
 - Parse application Python ASTs and reject undeclared third-party imports.
 - Reject external HTTP origins in the browser entry point.
 - Document the dependency introduction review process.
+
+### Milestone I — Strict JSON ingress
+
+- Reject duplicate object member names at every nesting level.
+- Reject non-standard NaN/Infinity tokens and floating-point overflow to infinity.
+- Reject unpaired surrogate escapes and malformed UTF-8.
+- Convert deeply nested parser failures into controlled validation errors rather than generic server errors.
+- Keep the existing 64 KiB request-body limit and top-level JSON-object contract.
+- Add isolated parser tests and HTTP-level regression cases; no runtime dependency is added.
 
 ## Recommended sequence
 

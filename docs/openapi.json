@@ -3,7 +3,7 @@
   "info": {
     "title": "OPUS Local Operations API",
     "version": "0.3.0-dev",
-    "description": "Machine-readable contract for the local, loopback-only OPUS synthetic-data demonstrator. Human-directed operational workflows only. No authentication or live-data suitability is implied."
+    "description": "Machine-readable contract for the local, loopback-only OPUS synthetic-data demonstrator. Human-directed operational workflows only. No authentication or live-data suitability is implied. Request bodies must be strict UTF-8 JSON objects. Duplicate object member names, non-standard or non-finite numbers, invalid Unicode scalar values, and excessive parser nesting are rejected."
   },
   "servers": [
     {
