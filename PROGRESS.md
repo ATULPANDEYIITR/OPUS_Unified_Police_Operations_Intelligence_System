@@ -153,3 +153,10 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Kept the filter presentation-only; dispatch assignment still uses the unfiltered available-unit list and existing server-side validation.
 - Documented the 500-record loaded-list boundary to avoid implying that a filtered page represents the entire database.
 - Summary API and three-panel dashboard CI run [#52447206802](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52447206802) passed on Python 3.11, 3.12, and 3.13 with 106 tests per version and 85.5% branch-aware coverage. The unit-filter UI change is pending its own CI run.
+
+## Follow-up milestone — bounded-form character counters (2026-12-29)
+
+- Added live character counters to incident category, location, description, unit identifier, and dispatch-note fields.
+- Added near-limit visual feedback, `aria-describedby` associations, and reset-aware counter updates.
+- Added static regression checks for counter bindings and form reset behavior.
+- The latest unit-filter baseline CI run [#52447503697](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52447503697) passed on Python 3.11, 3.12, and 3.13 with 107 tests per version and 85.5% branch-aware coverage. The character-counter commit is awaiting its own CI run.

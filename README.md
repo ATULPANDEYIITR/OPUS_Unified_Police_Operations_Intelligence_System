@@ -25,6 +25,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - Responsive dashboard with a persisted accessible light/dark theme and refreshed visual hierarchy.
 - Live incident, unit, and dispatch lifecycle distributions, visible API connectivity/last-sync state, and visibility-aware 30-second refresh.
+- Accessible unit-status filtering and reset-aware character counters for bounded incident, unit, and dispatch-note fields.
 - Strict JSON request decoding rejects duplicate object keys, non-standard or non-finite numbers, invalid Unicode scalar values, and pathological nesting.
 - Cursor-paginated incident register with status and severity filters.
 - Indexed dispatch history with lifecycle-status filtering and stable cursor pagination in the dashboard and API.

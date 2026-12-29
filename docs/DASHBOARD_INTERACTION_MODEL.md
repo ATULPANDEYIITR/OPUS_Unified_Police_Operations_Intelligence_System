@@ -14,6 +14,13 @@ The dashboard does not derive operational priority, risk scores, response
 recommendations, or unit-selection suggestions from these counts. Bars are
 proportional visual summaries only.
 
+## Character counters
+
+Bounded fields display the current character count and the configured maximum.
+The counter is linked to the field with `aria-describedby`, does not use an
+assertive live announcement, and is recalculated after the containing form is
+reset. Browser `maxlength` and the server-side validation remain authoritative.
+
 ## Unit roster filter
 
 The unit status selector filters the currently loaded roster by the exact

@@ -49,6 +49,15 @@ refreshes every 30 seconds while the tab is visible and refreshes when the
 user returns to it. Hidden tabs are not polled. Overlapping forced refreshes
 are coalesced into a single follow-up pass.
 
+## Bounded text-entry fields
+
+Incident category, location, description, unit identifier, and dispatch-note
+fields show a live character count against the maximum accepted length. A
+near-limit state is visually emphasized before the browser reaches the
+`maxlength` boundary. The count is associated with its control through
+`aria-describedby` and does not announce every keystroke. Form reset events
+restore the count to zero.
+
 ## Accessibility
 
 - Every form control has an associated visible label.

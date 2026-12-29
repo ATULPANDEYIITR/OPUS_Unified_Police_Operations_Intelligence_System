@@ -6,6 +6,7 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
+- Accessible character counters with near-limit feedback and reset-aware updates for all bounded text-entry fields.
 - Unit roster status filtering with live visible-result counts.
 - Aggregate dispatch lifecycle counts in the summary API and a third live dispatch-pipeline distribution panel.
 - Live dashboard lifecycle distributions, explicit connection/last-sync state, and visibility-aware 30-second data refresh.

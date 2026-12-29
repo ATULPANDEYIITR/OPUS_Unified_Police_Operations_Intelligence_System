@@ -48,6 +48,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 30 | Frontend | Live lifecycle distributions, connection state, and visibility-aware refresh | Medium | Implemented in dispatch-history branch |
 | 31 | Reporting | Exact dispatch lifecycle aggregates in the summary API | Medium | Implemented in dispatch-history branch |
 | 32 | Frontend | Unit roster status filtering and visible-result count | Medium | Implemented in dispatch-history branch |
+| 33 | Frontend | Accessible character counters for bounded forms | Medium | Implemented in dispatch-history branch |
 
 ## Implemented milestones
 
@@ -160,6 +161,13 @@ Scope: local-first synthetic-data workflow demonstrator
 - Filter only the bounded unit records already loaded from the local API.
 - Show the visible-result count and a status-specific empty state.
 - Keep assignment selectors on the unfiltered unit data and preserve server-side availability validation.
+
+### Milestone O — Bounded-form interaction feedback
+
+- Display live character counts for bounded incident, unit, location, description, and dispatch-note fields.
+- Associate each counter with its control without forcing a screen-reader announcement on every keystroke.
+- Emphasize near-limit input and restore the count after a form reset.
+- Keep browser maximum lengths and server-side validation authoritative.
 
 ## Recommended sequence
 
