@@ -16,7 +16,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 
 - Incident intake with severity, location reference, and bounded description fields.
 - Controlled lifecycle: `reported → acknowledged → dispatched → resolved → closed` (with limited direct closure from earlier states).
-- Unit roster with `patrol`, `traffic`, `investigation`, `command`, and `support` categories.
+- Unit roster with `patrol`, `traffic`, `investigation`, `command`, and `support` categories, including an interactive status filter.
 - Manual dispatch lifecycle: `assigned → en_route → on_scene → completed`, with cancellation before completion.
 - Atomic dispatch assignment to prevent the same unit being assigned to concurrent incidents.
 - Incident resolution is blocked until every active dispatch is completed or cancelled.

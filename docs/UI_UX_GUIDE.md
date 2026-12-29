@@ -27,6 +27,14 @@ The control is keyboard operable and exposes its current toggle state using
 `aria-pressed`. It also updates its accessible label to describe the action
 that will occur next.
 
+## Unit roster filtering
+
+The unit table can be filtered to show all units or only available, assigned,
+or out-of-service units. The visible-result count updates with the selection.
+Filtering is performed against the current unit list already returned by the
+local API; the API caps that list at 500 records. The filter does not change
+unit availability or affect the dispatch assignment checks.
+
 ## Live workspace summaries
 
 The dashboard renders incident lifecycle, unit availability, and dispatch

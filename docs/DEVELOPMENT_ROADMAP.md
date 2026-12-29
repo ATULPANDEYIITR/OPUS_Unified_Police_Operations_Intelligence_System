@@ -47,6 +47,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 29 | API security | Strict JSON object parsing and malformed-input regression coverage | High | Implemented in strict-ingress branch |
 | 30 | Frontend | Live lifecycle distributions, connection state, and visibility-aware refresh | Medium | Implemented in dispatch-history branch |
 | 31 | Reporting | Exact dispatch lifecycle aggregates in the summary API | Medium | Implemented in dispatch-history branch |
+| 32 | Frontend | Unit roster status filtering and visible-result count | Medium | Implemented in dispatch-history branch |
 
 ## Implemented milestones
 
@@ -152,6 +153,13 @@ Scope: local-first synthetic-data workflow demonstrator
 - Publish the additive response field and all five lifecycle statuses in OpenAPI.
 - Display a third live dispatch-pipeline panel without calculating totals from the legacy 500-row list endpoint.
 - Add store, HTTP, API-contract, and live dashboard regression coverage.
+
+### Milestone N — Unit roster filtering
+
+- Add an accessible unit status selector for all, available, assigned, and out-of-service states.
+- Filter only the bounded unit records already loaded from the local API.
+- Show the visible-result count and a status-specific empty state.
+- Keep assignment selectors on the unfiltered unit data and preserve server-side availability validation.
 
 ## Recommended sequence
 

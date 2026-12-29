@@ -14,6 +14,16 @@ The dashboard does not derive operational priority, risk scores, response
 recommendations, or unit-selection suggestions from these counts. Bars are
 proportional visual summaries only.
 
+## Unit roster filter
+
+The unit status selector filters the currently loaded roster by the exact
+status value. The visible count is shown alongside the selector. The local
+unit-list API returns at most 500 records, so the filter applies to that
+bounded set; it does not imply that more than 500 records are loaded.
+
+The filter is presentation-only. Assignment choices continue to use the
+unfiltered available-unit data and server-side availability checks.
+
 ## Refresh behavior
 
 - Initial page load triggers a complete workspace refresh.

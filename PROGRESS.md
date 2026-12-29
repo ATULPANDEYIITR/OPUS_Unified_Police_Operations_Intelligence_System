@@ -145,3 +145,11 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Updated the OpenAPI `SummaryResponse` contract and store/HTTP/OpenAPI tests.
 - Added the dispatch-pipeline distribution panel using the aggregate summary response rather than the legacy capped dispatch list.
 - The dashboard, documentation, and API contract updates have been pushed; the full validation result is pending.
+
+## Follow-up milestone — unit roster filtering (2026-12-29)
+
+- Added an accessible status selector for all, available, assigned, and out-of-service units.
+- Added a live visible-result count and a distinct empty state when no loaded units match.
+- Kept the filter presentation-only; dispatch assignment still uses the unfiltered available-unit list and existing server-side validation.
+- Documented the 500-record loaded-list boundary to avoid implying that a filtered page represents the entire database.
+- Summary API and three-panel dashboard CI run [#52447206802](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52447206802) passed on Python 3.11, 3.12, and 3.13 with 106 tests per version and 85.5% branch-aware coverage. The unit-filter UI change is pending its own CI run.
