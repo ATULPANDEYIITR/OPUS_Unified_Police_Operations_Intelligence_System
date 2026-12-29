@@ -110,7 +110,8 @@ class OPUSDashboardAccessibilityTests(unittest.TestCase):
         self.assertIn('aria-label="Switch to dark theme"', self.html)
         script = (Path(__file__).resolve().parents[1] / "opus" / "static" / "app.js").read_text(encoding="utf-8")
         stylesheet = (Path(__file__).resolve().parents[1] / "opus" / "static" / "styles.css").read_text(encoding="utf-8")
-        self.assertIn('localStorage.getItem("opus-theme-preference")', script)
+        self.assertIn('const THEME_STORAGE_KEY = "opus-theme-preference";', script)
+        self.assertIn("localStorage.getItem(THEME_STORAGE_KEY)", script)
         self.assertIn('localStorage.setItem(THEME_STORAGE_KEY, selected)', script)
         self.assertIn(':root[data-theme="dark"]', stylesheet)
 
