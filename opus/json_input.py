@@ -63,7 +63,7 @@ def decode_json_object(raw: bytes) -> dict[str, Any]:
         )
         _validate_unicode(payload)
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as exc:
-        raise ValueError("Request body must be valid strict UTF-8 JSON.") from exc
+        raise ValueError("Request body must be valid UTF-8 JSON (strict UTF-8 JSON rules apply).") from exc
     if not isinstance(payload, dict):
         raise ValueError("JSON request body must be an object.")
     return payload

@@ -176,7 +176,7 @@ class OPUSHTTPTests(unittest.TestCase):
             with self.subTest(body_prefix=raw_body[:60]):
                 status, _, body = self.call_raw_json("/api/incidents", raw_body)
                 self.assertEqual(status, 400)
-                self.assertIn("valid strict UTF-8 JSON", body["error"])
+                self.assertIn("valid UTF-8 JSON", body["error"])
 
     def test_remote_bind_is_rejected(self):
         with self.assertRaises(ValueError):
