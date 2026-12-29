@@ -47,6 +47,16 @@ class OPUSOpenAPITests(unittest.TestCase):
         }
         self.assertEqual(set(self.spec["paths"]), expected)
 
+    def test_summary_contract_includes_aggregate_dispatch_states(self):
+        summary = self.spec["components"]["schemas"]["SummaryResponse"]
+        self.assertIn("dispatches", summary["required"])
+        dispatch_statuses = summary["properties"]["dispatches"]["properties"]
+        self.assertEqual(
+            set(dispatch_statuses),
+            {"assigned", "en_route", "on_scene", "completed", "cancelled"},
+        )
+        self.assertTrue(all(item["minimum"] == 0 for item in dispatch_statuses.values()))
+
     def test_dispatch_history_page_documents_status_and_cursor_filters(self):
         operation = self.spec["paths"]["/api/dispatches/page"]["get"]
         parameters = {item["name"]: item for item in operation["parameters"]}

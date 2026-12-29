@@ -92,6 +92,8 @@ class OPUSHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(summary["incidents"]["dispatched"], 1)
         self.assertEqual(summary["units"]["assigned"], 1)
+        self.assertEqual(summary["dispatches"]["assigned"], 1)
+        self.assertEqual(summary["dispatches"]["en_route"], 0)
         self.assertEqual(dispatch["status"], "assigned")
 
     def test_active_dispatch_must_end_before_incident_resolution(self):

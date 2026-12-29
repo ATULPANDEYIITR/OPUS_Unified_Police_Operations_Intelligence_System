@@ -39,6 +39,8 @@ class OPUSStoreTests(unittest.TestCase):
         summary = self.store.summary()
         self.assertEqual(summary["incidents"]["reported"], 1)
         self.assertEqual(summary["units"]["available"], 1)
+        self.assertEqual(summary["dispatches"]["assigned"], 0)
+        self.assertEqual(summary["dispatches"]["completed"], 0)
 
     def test_input_validation_rejects_invalid_values(self):
         with self.assertRaises(ValidationError): self.create_incident(severity="urgent")
@@ -53,6 +55,21 @@ class OPUSStoreTests(unittest.TestCase):
         acknowledged = self.store.update_incident_status(incident["id"], "acknowledged")
         self.assertEqual(acknowledged["status"], "acknowledged")
         with self.assertRaises(ConflictError): self.store.update_incident_status(incident["id"], "reported")
+
+    def test_summary_counts_every_dispatch_lifecycle_state(self):
+        first = self.create_dispatch(1)
+        second = self.create_dispatch(2)
+        third = self.create_dispatch(3)
+        self.store.update_dispatch_status(first["id"], "en_route")
+        self.store.update_dispatch_status(second["id"], "en_route")
+        self.store.update_dispatch_status(second["id"], "on_scene")
+        self.store.update_dispatch_status(second["id"], "completed")
+        self.store.update_dispatch_status(third["id"], "cancelled")
+
+        summary = self.store.summary()
+        self.assertEqual(summary["dispatches"], {
+            "assigned": 0, "en_route": 1, "on_scene": 0, "completed": 1, "cancelled": 1,
+        })
 
     def test_dispatch_lifecycle_releases_unit(self):
         incident, unit = self.create_incident(), self.create_unit()

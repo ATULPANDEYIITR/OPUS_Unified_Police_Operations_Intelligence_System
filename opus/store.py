@@ -547,8 +547,15 @@ class OPUSStore:
                 "SELECT status, COUNT(*) AS total FROM incidents GROUP BY status"
             ).fetchall()
             unit_rows = connection.execute("SELECT status, COUNT(*) AS total FROM units GROUP BY status").fetchall()
+            dispatch_rows = connection.execute("SELECT status, COUNT(*) AS total FROM dispatches GROUP BY status").fetchall()
         incident_counts = {status: 0 for status in INCIDENT_STATUSES}
         unit_counts = {status: 0 for status in UNIT_STATUSES}
+        dispatch_counts = {status: 0 for status in DISPATCH_STATUSES}
         incident_counts.update({row["status"]: row["total"] for row in incident_rows})
         unit_counts.update({row["status"]: row["total"] for row in unit_rows})
-        return {"incidents": incident_counts, "units": unit_counts}
+        dispatch_counts.update({row["status"]: row["total"] for row in dispatch_rows})
+        return {
+            "incidents": incident_counts,
+            "units": unit_counts,
+            "dispatches": dispatch_counts,
+        }

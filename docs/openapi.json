@@ -2543,7 +2543,8 @@
         "type": "object",
         "required": [
           "incidents",
-          "units"
+          "units",
+          "dispatches"
         ],
         "properties": {
           "incidents": {
@@ -2584,6 +2585,32 @@
                 "minimum": 0
               },
               "out_of_service": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "dispatches": {
+            "type": "object",
+            "properties": {
+              "assigned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "en_route": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "on_scene": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cancelled": {
                 "type": "integer",
                 "minimum": 0
               }
