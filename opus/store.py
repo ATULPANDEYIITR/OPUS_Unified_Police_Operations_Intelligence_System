@@ -17,7 +17,7 @@ from .validation import (
     INCIDENT_TRANSITIONS, UNIT_STATUSES, UNIT_TYPES, choice_value, record_id, text_value,
 )
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def utc_now() -> str:
@@ -103,6 +103,8 @@ class OPUSStore:
                 CREATE INDEX IF NOT EXISTS idx_incidents_status_created ON incidents(status, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_incidents_severity_created ON incidents(severity, created_at DESC, id DESC);
                 CREATE INDEX IF NOT EXISTS idx_dispatches_incident_created ON dispatches(incident_id, created_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_dispatches_created ON dispatches(created_at DESC, id DESC);
+                CREATE INDEX IF NOT EXISTS idx_dispatches_status_created ON dispatches(status, created_at DESC, id DESC);
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_dispatches_one_active_per_unit ON dispatches(unit_id)
                     WHERE status IN ('assigned', 'en_route', 'on_scene');
                 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_events(created_at DESC);
@@ -359,6 +361,80 @@ class OPUSStore:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def list_dispatches_page(
+        self,
+        *,
+        status: object | None = None,
+        limit: object = 25,
+        cursor: object | None = None,
+    ) -> dict[str, Any]:
+        """Return a stable keyset-paginated dispatch page with an optional status filter."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValidationError("limit must be an integer between 1 and 100.")
+        status_filter = (
+            None if status is None or status == ""
+            else choice_value(status, "status", DISPATCH_STATUSES)
+        )
+        cursor_key = None if cursor is None or cursor == "" else decode_cursor(cursor)
+
+        # Keep every SQL shape static; filters are validated and all values are bound.
+        queries = {
+            (False, False): (
+                "SELECT d.*, i.kind AS incident_kind, u.name AS unit_name "
+                "FROM dispatches d JOIN incidents i ON i.id = d.incident_id "
+                "JOIN units u ON u.id = d.unit_id "
+                "ORDER BY d.created_at DESC, d.id DESC LIMIT ?"
+            ),
+            (True, False): (
+                "SELECT d.*, i.kind AS incident_kind, u.name AS unit_name "
+                "FROM dispatches d JOIN incidents i ON i.id = d.incident_id "
+                "JOIN units u ON u.id = d.unit_id "
+                "WHERE d.status = ? ORDER BY d.created_at DESC, d.id DESC LIMIT ?"
+            ),
+            (False, True): (
+                "SELECT d.*, i.kind AS incident_kind, u.name AS unit_name "
+                "FROM dispatches d JOIN incidents i ON i.id = d.incident_id "
+                "JOIN units u ON u.id = d.unit_id "
+                "WHERE (d.created_at < ? OR (d.created_at = ? AND d.id < ?)) "
+                "ORDER BY d.created_at DESC, d.id DESC LIMIT ?"
+            ),
+            (True, True): (
+                "SELECT d.*, i.kind AS incident_kind, u.name AS unit_name "
+                "FROM dispatches d JOIN incidents i ON i.id = d.incident_id "
+                "JOIN units u ON u.id = d.unit_id "
+                "WHERE d.status = ? AND (d.created_at < ? OR (d.created_at = ? AND d.id < ?)) "
+                "ORDER BY d.created_at DESC, d.id DESC LIMIT ?"
+            ),
+        }
+        parameters: list[Any] = []
+        if status_filter is not None:
+            parameters.append(status_filter)
+        if cursor_key is not None:
+            created_at, identifier = cursor_key
+            parameters.extend((created_at, created_at, identifier))
+        parameters.append(limit + 1)
+
+        with self._connection() as connection:
+            rows = connection.execute(
+                queries[(status_filter is not None, cursor_key is not None)],
+                tuple(parameters),
+            ).fetchall()
+
+        has_more = len(rows) > limit
+        items = [dict(row) for row in rows[:limit]]
+        next_cursor = (
+            encode_cursor(items[-1]["created_at"], items[-1]["id"])
+            if has_more and items else None
+        )
+        return {
+            "items": items,
+            "page": {
+                "limit": limit,
+                "has_more": has_more,
+                "next_cursor": next_cursor,
+            },
+        }
+
     def update_dispatch_status(self, identifier: object, status: object) -> dict[str, Any]:
         normalized, new_status = record_id(identifier), choice_value(status, "status", DISPATCH_STATUSES)
         timestamp = utc_now()
@@ -471,8 +547,15 @@ class OPUSStore:
                 "SELECT status, COUNT(*) AS total FROM incidents GROUP BY status"
             ).fetchall()
             unit_rows = connection.execute("SELECT status, COUNT(*) AS total FROM units GROUP BY status").fetchall()
+            dispatch_rows = connection.execute("SELECT status, COUNT(*) AS total FROM dispatches GROUP BY status").fetchall()
         incident_counts = {status: 0 for status in INCIDENT_STATUSES}
         unit_counts = {status: 0 for status in UNIT_STATUSES}
+        dispatch_counts = {status: 0 for status in DISPATCH_STATUSES}
         incident_counts.update({row["status"]: row["total"] for row in incident_rows})
         unit_counts.update({row["status"]: row["total"] for row in unit_rows})
-        return {"incidents": incident_counts, "units": unit_counts}
+        dispatch_counts.update({row["status"]: row["total"] for row in dispatch_rows})
+        return {
+            "incidents": incident_counts,
+            "units": unit_counts,
+            "dispatches": dispatch_counts,
+        }

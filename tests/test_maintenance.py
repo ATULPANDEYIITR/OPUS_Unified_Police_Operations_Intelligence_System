@@ -63,6 +63,13 @@ class OPUSMaintenanceTests(unittest.TestCase):
         self.assertEqual(report["row_counts"]["dispatches"], 0)
         self.assertEqual(report["row_counts"]["audit_events"], 2)
 
+    def test_inspection_detects_missing_dispatch_pagination_index(self) -> None:
+        with sqlite3.connect(self.database) as connection:
+            connection.execute("DROP INDEX idx_dispatches_status_created")
+        report = inspect_database(self.database)
+        self.assertFalse(report["schema_ok"])
+        self.assertIn("idx_dispatches_status_created", report["missing_indexes"])
+
     def test_inspection_does_not_create_a_missing_database(self) -> None:
         missing = self.root / "missing.sqlite3"
         with self.assertRaises(FileNotFoundError):

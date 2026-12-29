@@ -32,7 +32,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 14 | CI | Coverage reporting without runtime dependencies | High | Planned |
 | 15 | CI | Security scanning suited to the standard-library stack | High | Planned |
 | 16 | Frontend | Accessibility checks for keyboard and screen-reader flows | Medium | Implemented |
-| 17 | API | Dispatch status and history filters | Medium | Planned |
+| 17 | API | Dispatch status and history filters | Medium | Implemented in dispatch-history branch |
 | 18 | Reporting | Aggregate operational reporting | Medium | Pending PR #1 |
 | 19 | Reporting | Safe CSV exports with formula neutralization | Medium | Pending PR #1 |
 | 20 | Data quality | Export consistency and redaction validation | Medium | Planned |
@@ -45,6 +45,10 @@ Scope: local-first synthetic-data workflow demonstrator
 | 27 | Operations | Startup, shutdown, maintenance, and incident runbooks | Medium | Planned |
 | 28 | Governance | Independent production-readiness acceptance gates | High | Required before real data |
 | 29 | API security | Strict JSON object parsing and malformed-input regression coverage | High | Implemented in strict-ingress branch |
+| 30 | Frontend | Live lifecycle distributions, connection state, and visibility-aware refresh | Medium | Implemented in dispatch-history branch |
+| 31 | Reporting | Exact dispatch lifecycle aggregates in the summary API | Medium | Implemented in dispatch-history branch |
+| 32 | Frontend | Unit roster status filtering and visible-result count | Medium | Implemented in dispatch-history branch |
+| 33 | Frontend | Accessible character counters for bounded forms | Medium | Implemented in dispatch-history branch |
 
 ## Implemented milestones
 
@@ -127,6 +131,43 @@ Scope: local-first synthetic-data workflow demonstrator
 - Run Bandit against application and repository scripts with medium severity and confidence floors.
 - Cache the pinned development tool installation in GitHub Actions.
 - Document local commands, scope, exclusions, and the limits of these automated checks.
+
+### Milestone K — Indexed dispatch history
+
+- Upgrade the SQLite schema to version 4 with chronological and status-filtered dispatch indexes.
+- Add stable cursor-based dispatch pagination with an allowlisted lifecycle-status filter.
+- Preserve the legacy dispatch-list endpoint and all human-directed dispatch state transitions.
+- Add an accessible dashboard status selector and previous/next page controls.
+- Extend OpenAPI, database diagnostics, schema migration tests, API tests, and query-plan regression checks.
+
+### Milestone L — Live dashboard summaries and refresh state
+
+- Display real aggregate incident lifecycle and unit availability distributions from `GET /api/summary`.
+- Expose syncing, connected, and unavailable states with a local last-updated timestamp.
+- Refresh at a bounded 30-second cadence while the page is visible and refresh when returning to the tab.
+- Coalesce overlapping refresh requests and queue a follow-up refresh after forced user or mutation refreshes.
+- Add static dashboard contract tests for live progress bars, connection semantics, and visibility-aware polling.
+
+### Milestone M — Dispatch lifecycle aggregate reporting
+
+- Extend the existing summary API with a grouped SQLite dispatch-status count.
+- Publish the additive response field and all five lifecycle statuses in OpenAPI.
+- Display a third live dispatch-pipeline panel without calculating totals from the legacy 500-row list endpoint.
+- Add store, HTTP, API-contract, and live dashboard regression coverage.
+
+### Milestone N — Unit roster filtering
+
+- Add an accessible unit status selector for all, available, assigned, and out-of-service states.
+- Filter only the bounded unit records already loaded from the local API.
+- Show the visible-result count and a status-specific empty state.
+- Keep assignment selectors on the unfiltered unit data and preserve server-side availability validation.
+
+### Milestone O — Bounded-form interaction feedback
+
+- Display live character counts for bounded incident, unit, location, description, and dispatch-note fields.
+- Associate each counter with its control without forcing a screen-reader announcement on every keystroke.
+- Emphasize near-limit input and restore the count after a form reset.
+- Keep browser maximum lengths and server-side validation authoritative.
 
 ## Recommended sequence
 

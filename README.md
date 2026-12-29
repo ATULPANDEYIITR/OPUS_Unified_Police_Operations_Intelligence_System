@@ -16,15 +16,19 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 
 - Incident intake with severity, location reference, and bounded description fields.
 - Controlled lifecycle: `reported → acknowledged → dispatched → resolved → closed` (with limited direct closure from earlier states).
-- Unit roster with `patrol`, `traffic`, `investigation`, `command`, and `support` categories.
+- Unit roster with `patrol`, `traffic`, `investigation`, `command`, and `support` categories, including an interactive status filter.
 - Manual dispatch lifecycle: `assigned → en_route → on_scene → completed`, with cancellation before completion.
 - Atomic dispatch assignment to prevent the same unit being assigned to concurrent incidents.
 - Incident resolution is blocked until every active dispatch is completed or cancelled.
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
+- Responsive dashboard with a persisted accessible light/dark theme and refreshed visual hierarchy.
+- Live incident, unit, and dispatch lifecycle distributions, visible API connectivity/last-sync state, and visibility-aware 30-second refresh.
+- Accessible unit-status filtering and reset-aware character counters for bounded incident, unit, and dispatch-note fields.
 - Strict JSON request decoding rejects duplicate object keys, non-standard or non-finite numbers, invalid Unicode scalar values, and pathological nesting.
 - Cursor-paginated incident register with status and severity filters.
+- Indexed dispatch history with lifecycle-status filtering and stable cursor pagination in the dashboard and API.
 - Read-only SQLite integrity diagnostics, verified online backups, and verified backup recovery to a separate destination.
 - Paginated audit history with record filters and incident-specific event timelines.
 - Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
@@ -33,6 +37,8 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - An opt-in synthetic SQLite pagination benchmark and automated index query-plan regression check.
 - Automated enforcement of the zero-third-party-runtime dependency policy.
 - No third-party Python runtime dependencies or external browser assets.
+
+See [docs/UI_UX_GUIDE.md](docs/UI_UX_GUIDE.md) for theme behavior, accessibility semantics, and interface guidance, and [docs/DASHBOARD_INTERACTION_MODEL.md](docs/DASHBOARD_INTERACTION_MODEL.md) for live data-refresh behavior.
 
 ## Requirements
 
@@ -99,7 +105,7 @@ All endpoints are served from the same local origin. Request bodies must be stri
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check |
-| `GET` | `/api/summary` | Incident and unit counts |
+| `GET` | `/api/summary` | Aggregate incident, unit, and dispatch lifecycle counts |
 | `GET` | `/api/incidents` | List incidents; optional `?status=reported` filter |
 | `GET` | `/api/incidents/page` | Cursor-paginated incidents; optional status, severity, limit (1–100), and opaque cursor filters |
 | `POST` | `/api/incidents` | Create an incident |
@@ -107,7 +113,8 @@ All endpoints are served from the same local origin. Request bodies must be stri
 | `GET` | `/api/units` | List units; optional `?status=available` filter |
 | `POST` | `/api/units` | Register a unit |
 | `PATCH` | `/api/units/{id}/status` | Mark a non-assigned unit available or out of service |
-| `GET` | `/api/dispatches` | List dispatches |
+| `GET` | `/api/dispatches` | Legacy dispatch list, capped at 500 records |
+| `GET` | `/api/dispatches/page` | Cursor-paginated dispatch history; optional lifecycle status, limit (1–100), and opaque cursor |
 | `POST` | `/api/incidents/{id}/dispatch` | Assign an available unit to an acknowledged incident |
 | `PATCH` | `/api/dispatches/{id}/status` | Advance or cancel a dispatch |
 | `GET` | `/api/audit?limit=50` | Read recent audit events (1–500) |
@@ -181,7 +188,7 @@ standard-library-only. CI enforces a 70% combined statement/branch coverage
 threshold for the `opus` package and runs Bandit against application and
 repository scripts. See [docs/QUALITY_GATES.md](docs/QUALITY_GATES.md).
 
-The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, strict JSON decoding, duplicate-key and non-finite-number rejection, deep-nesting handling, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
+The tests cover dispatch history status filters and stable cursor pages, schema-v4 migration and dispatch index plans, domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, strict JSON decoding, duplicate-key and non-finite-number rejection, deep-nesting handling, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
 
 ## Architecture
 
@@ -199,7 +206,7 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 ```
 
 - `opus/server.py`: local HTTP server, API routes, request limits, and security headers.
-- `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, paginated audit history, and audit writes.
+- `opus/store.py`: SQLite schema v4, transactions, indexed incident and dispatch pagination, data access, dispatch integrity, paginated audit history, and audit writes.
 - `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
 - `opus/maintenance.py`: read-only database diagnostics, verified SQLite backups, and verified backup recovery.
 - `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.

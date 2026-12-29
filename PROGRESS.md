@@ -119,3 +119,44 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Added Bandit CI analysis for `opus/` and `scripts/`, with medium severity and confidence thresholds.
 - Added pip caching keyed by `requirements-dev.txt`, local quality-gate instructions, and software inventory/roadmap/changelog updates.
 - GitHub Actions run [#52444888546](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52444888546) completed successfully on Python 3.11, 3.12, and 3.13. Each matrix job passed compilation, frontend JavaScript validation, OpenAPI JSON validation, Bandit, and all 88 tests. Branch-aware application coverage was 85.1% on each version, above the enforced 70% threshold. The static security scan passed with no findings at medium-or-higher severity and medium-or-higher confidence.
+
+## Follow-up milestone — indexed dispatch history (2026-12-29)
+
+- Development branch: `feat/opus-dispatch-history-20261229`, stacked on the quality-gates branch.
+- Upgraded the SQLite schema to version 4 and added indexes for chronological and status-filtered dispatch history.
+- Added `OPUSStore.list_dispatches_page()` and `GET /api/dispatches/page`, with status validation, stable keyset ordering, bounded limits, and opaque cursors. The existing dispatch list endpoint remains available.
+- Updated the dashboard with an accessible dispatch lifecycle filter and cursor navigation.
+- Extended OpenAPI, maintenance diagnostics, schema migration coverage, HTTP tests, query-plan tests, and dashboard accessibility checks.
+- Backend/API CI run [#52445643115](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52445643115) passed on Python 3.11, 3.12, and 3.13 with 95 tests per version and 85.4% branch-aware application coverage. The integrated dashboard commit will be validated in the subsequent run.
+
+## Follow-up milestone — live dashboard summaries and refresh state (2026-12-29)
+
+- Added incident lifecycle and unit availability distribution panels backed by the existing aggregate summary API.
+- Added syncing, connected, and unavailable header states and a last-successful-refresh timestamp.
+- Added visibility-aware 30-second refresh, hidden-tab polling suppression, and coalescing for overlapping refresh requests.
+- Added progress-bar accessibility attributes and static dashboard behavior tests.
+- Added `docs/DASHBOARD_INTERACTION_MODEL.md` describing data sources, refresh behavior, and privacy boundaries.
+- The theme and visual refresh commit passed the full quality matrix on Python 3.11, 3.12, and 3.13 with 99 tests per version and 85.4% application coverage. The live-dashboard change is awaiting its own CI run.
+
+## Follow-up milestone — dispatch lifecycle summary reporting (2026-12-29)
+
+- Extended `OPUSStore.summary()` and `GET /api/summary` with exact GROUP BY counts for all five dispatch lifecycle states.
+- Kept the change additive: existing incident and unit summary fields are unchanged.
+- Updated the OpenAPI `SummaryResponse` contract and store/HTTP/OpenAPI tests.
+- Added the dispatch-pipeline distribution panel using the aggregate summary response rather than the legacy capped dispatch list.
+- The dashboard, documentation, and API contract updates have been pushed; the full validation result is pending.
+
+## Follow-up milestone — unit roster filtering (2026-12-29)
+
+- Added an accessible status selector for all, available, assigned, and out-of-service units.
+- Added a live visible-result count and a distinct empty state when no loaded units match.
+- Kept the filter presentation-only; dispatch assignment still uses the unfiltered available-unit list and existing server-side validation.
+- Documented the 500-record loaded-list boundary to avoid implying that a filtered page represents the entire database.
+- Summary API and three-panel dashboard CI run [#52447206802](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52447206802) passed on Python 3.11, 3.12, and 3.13 with 106 tests per version and 85.5% branch-aware coverage. The unit-filter UI change is pending its own CI run.
+
+## Follow-up milestone — bounded-form character counters (2026-12-29)
+
+- Added live character counters to incident category, location, description, unit identifier, and dispatch-note fields.
+- Added near-limit visual feedback, `aria-describedby` associations, and reset-aware counter updates.
+- Added static regression checks for counter bindings and form reset behavior.
+- Final branch-head CI run [#52448081242](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52448081242) passed on Python 3.11, 3.12, and 3.13 with 108 tests per version and 85.5% branch-aware application coverage. Compilation, JavaScript syntax, OpenAPI validation, Bandit, and the 70% coverage gate all passed.

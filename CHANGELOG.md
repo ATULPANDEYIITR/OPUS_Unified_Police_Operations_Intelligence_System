@@ -6,6 +6,12 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
+- Accessible character counters with near-limit feedback and reset-aware updates for all bounded text-entry fields.
+- Unit roster status filtering with live visible-result counts.
+- Aggregate dispatch lifecycle counts in the summary API and a third live dispatch-pipeline distribution panel.
+- Live dashboard lifecycle distributions, explicit connection/last-sync state, and visibility-aware 30-second data refresh.
+- Vibrant responsive dashboard styling and an accessible light/dark theme switch with local preference persistence.
+- Indexed cursor-paginated dispatch history with lifecycle-status filtering, responsive dashboard navigation, and schema-v4 query indexes.
 - Pinned development-only coverage and Bandit tooling, a 70% branch-aware application coverage gate, and medium-severity static security analysis in CI.
 - Strict JSON ingress for API request objects, including duplicate-key rejection, finite-number enforcement, Unicode scalar validation, and safe handling of excessive nesting.
 - Verified SQLite backup recovery to a separate destination, with read-only source validation, destination integrity/schema checks, row-count comparison, atomic publication, explicit overwrite protection, and SHA-256 artifact digests.

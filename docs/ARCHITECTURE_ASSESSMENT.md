@@ -162,3 +162,21 @@ The HTTP handler used Python's default `json.loads` behavior. That decoder accep
 ### Review and branch state
 
 PR #1 (aggregate analytics/CSV), PR #2 (operational hardening), and PR #3 (verified backup recovery) were observed open at assessment time. PR #2 and PR #3 remain separate draft review boundaries; none was merged or rewritten as part of this follow-up.
+
+## Follow-up milestone — indexed dispatch history (2026-12-29)
+
+The dispatch history read path was extended without changing manual assignment
+or dispatch lifecycle rules.
+
+- SQLite schema version: 4.
+- Added chronological and status-filtered dispatch indexes.
+- Added `GET /api/dispatches/page` with a bounded page size (1–100), validated
+  dispatch lifecycle status, stable `created_at, id` ordering, and opaque
+  keyset cursor.
+- Existing `GET /api/dispatches` remains available for compatibility.
+- The dashboard exposes a dispatch status selector and previous/next controls.
+  Active-dispatch checks continue to use the existing compatibility list so
+  the incident workflow is not coupled to the visible history page.
+- Added migration, HTTP, query-plan, maintenance-index, and OpenAPI tests.
+- No automated unit selection, priority scoring, dispatch recommendation, or
+  external integration was added. All dispatch decisions remain human-directed.

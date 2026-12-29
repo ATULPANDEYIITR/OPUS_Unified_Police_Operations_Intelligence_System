@@ -23,6 +23,13 @@ This is an opt-in local benchmark, not a production load test. It does not
 connect to external systems, use actual incident records, evaluate human
 operators, or model network traffic. Run on a development machine only.
 
-The automated store regression test separately checks that the severity
-pagination query plan references the expected index. The test suite validates
-index selection, while the benchmark provides repeatable local latency samples.
+The dispatch history API also uses `idx_dispatches_created` for unfiltered
+chronological reads and `idx_dispatches_status_created` for lifecycle-status
+filters. Automated query-plan tests verify both indexed read paths, and the
+database maintenance check verifies that both dispatch pagination indexes
+exist. Dispatch history uses bounded keyset pages rather than offset scans.
+
+The automated store regression tests check that the incident and dispatch
+pagination query plans reference their expected indexes. The test suite
+validates index selection, while the benchmark provides repeatable local
+latency samples.

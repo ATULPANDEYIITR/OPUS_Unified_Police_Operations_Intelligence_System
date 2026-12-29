@@ -92,6 +92,8 @@ class OPUSHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(summary["incidents"]["dispatched"], 1)
         self.assertEqual(summary["units"]["assigned"], 1)
+        self.assertEqual(summary["dispatches"]["assigned"], 1)
+        self.assertEqual(summary["dispatches"]["en_route"], 0)
         self.assertEqual(dispatch["status"], "assigned")
 
     def test_active_dispatch_must_end_before_incident_resolution(self):
@@ -115,6 +117,49 @@ class OPUSHTTPTests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertEqual(resolved["status"], "resolved")
+
+    def test_dispatch_history_page_filters_and_returns_next_cursor(self):
+        dispatches = []
+        for index in range(3):
+            _, _, incident = self.call("/api/incidents", "POST", {
+                "kind":f"HTTP dispatch page {index}", "severity":"low",
+                "description":"Generated dispatch history fixture.", "location":"TEST-DISPATCH-PAGE",
+            })
+            _, _, unit = self.call("/api/units", "POST", {
+                "name":f"UNIT-DISPATCH-PAGE-{index}", "unit_type":"patrol",
+            })
+            self.call(f"/api/incidents/{incident['id']}/status", "PATCH", {"status":"acknowledged"})
+            _, _, dispatch = self.call(
+                f"/api/incidents/{incident['id']}/dispatch", "POST", {"unit_id":unit["id"]}
+            )
+            dispatches.append(dispatch)
+        for dispatch in dispatches[:2]:
+            self.call(f"/api/dispatches/{dispatch['id']}/status", "PATCH", {"status":"en_route"})
+
+        status, _, first = self.call("/api/dispatches/page?status=en_route&limit=1")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(first["items"]), 1)
+        self.assertTrue(first["page"]["has_more"])
+        self.assertIsNotNone(first["page"]["next_cursor"])
+
+        status, _, second = self.call(
+            "/api/dispatches/page?status=en_route&limit=1&cursor="
+            + first["page"]["next_cursor"]
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(len(second["items"]), 1)
+        self.assertNotEqual(first["items"][0]["id"], second["items"][0]["id"])
+        self.assertFalse(second["page"]["has_more"])
+
+        for path in (
+            "/api/dispatches/page?status=unknown",
+            "/api/dispatches/page?limit=101",
+            "/api/dispatches/page?cursor=invalid",
+        ):
+            with self.subTest(path=path):
+                error_status, _, body = self.call(path)
+                self.assertEqual(error_status, 400)
+                self.assertIn("error", body)
 
     def test_unsupported_http_methods_return_safe_json(self):
         status, headers, body = self.call("/api/health", "TRACE")

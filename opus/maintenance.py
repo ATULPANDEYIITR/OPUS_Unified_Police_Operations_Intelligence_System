@@ -32,7 +32,7 @@ INDEX_LIST_QUERIES = {
 
 REQUIRED_INDEXES = {
     "incidents": ("idx_incidents_status_created", "idx_incidents_severity_created"),
-    "dispatches": ("idx_dispatches_incident_created", "idx_dispatches_one_active_per_unit"),
+    "dispatches": ("idx_dispatches_incident_created", "idx_dispatches_created", "idx_dispatches_status_created", "idx_dispatches_one_active_per_unit"),
     "audit_events": ("idx_audit_created",),
 }
 REQUIRED_TRIGGERS = ("audit_events_no_update", "audit_events_no_delete")
