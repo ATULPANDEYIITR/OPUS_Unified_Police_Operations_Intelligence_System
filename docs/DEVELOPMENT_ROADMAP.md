@@ -46,6 +46,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 28 | Governance | Independent production-readiness acceptance gates | High | Required before real data |
 | 29 | API security | Strict JSON object parsing and malformed-input regression coverage | High | Implemented in strict-ingress branch |
 | 30 | Frontend | Live lifecycle distributions, connection state, and visibility-aware refresh | Medium | Implemented in dispatch-history branch |
+| 31 | Reporting | Exact dispatch lifecycle aggregates in the summary API | Medium | Implemented in dispatch-history branch |
 
 ## Implemented milestones
 
@@ -144,6 +145,13 @@ Scope: local-first synthetic-data workflow demonstrator
 - Refresh at a bounded 30-second cadence while the page is visible and refresh when returning to the tab.
 - Coalesce overlapping refresh requests and queue a follow-up refresh after forced user or mutation refreshes.
 - Add static dashboard contract tests for live progress bars, connection semantics, and visibility-aware polling.
+
+### Milestone M — Dispatch lifecycle aggregate reporting
+
+- Extend the existing summary API with a grouped SQLite dispatch-status count.
+- Publish the additive response field and all five lifecycle statuses in OpenAPI.
+- Display a third live dispatch-pipeline panel without calculating totals from the legacy 500-row list endpoint.
+- Add store, HTTP, API-contract, and live dashboard regression coverage.
 
 ## Recommended sequence
 

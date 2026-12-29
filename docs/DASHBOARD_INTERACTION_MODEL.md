@@ -8,6 +8,7 @@ unit availability states:
 
 - Incidents: reported, acknowledged, dispatched, resolved, and closed.
 - Units: available, assigned, and out of service.
+- Dispatches: assigned, en route, on scene, completed, and cancelled. These counts come from a grouped SQLite query, not the capped legacy dispatch-list endpoint.
 
 The dashboard does not derive operational priority, risk scores, response
 recommendations, or unit-selection suggestions from these counts. Bars are

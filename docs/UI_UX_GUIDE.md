@@ -29,8 +29,8 @@ that will occur next.
 
 ## Live workspace summaries
 
-The dashboard renders incident lifecycle and unit availability distributions
-from the current `GET /api/summary` response. Counts are aggregate database
+The dashboard renders incident lifecycle, unit availability, and dispatch
+lifecycle distributions from the current `GET /api/summary` response. Counts are aggregate database
 values; the bars are proportional visual aids, not scores, rankings, or
 predictions. Each bar exposes its current and maximum values through progress
 bar accessibility attributes.

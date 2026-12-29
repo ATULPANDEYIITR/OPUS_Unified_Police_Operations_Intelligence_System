@@ -137,3 +137,11 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Added progress-bar accessibility attributes and static dashboard behavior tests.
 - Added `docs/DASHBOARD_INTERACTION_MODEL.md` describing data sources, refresh behavior, and privacy boundaries.
 - The theme and visual refresh commit passed the full quality matrix on Python 3.11, 3.12, and 3.13 with 99 tests per version and 85.4% application coverage. The live-dashboard change is awaiting its own CI run.
+
+## Follow-up milestone — dispatch lifecycle summary reporting (2026-12-29)
+
+- Extended `OPUSStore.summary()` and `GET /api/summary` with exact GROUP BY counts for all five dispatch lifecycle states.
+- Kept the change additive: existing incident and unit summary fields are unchanged.
+- Updated the OpenAPI `SummaryResponse` contract and store/HTTP/OpenAPI tests.
+- Added the dispatch-pipeline distribution panel using the aggregate summary response rather than the legacy capped dispatch list.
+- The dashboard, documentation, and API contract updates have been pushed; the full validation result is pending.
