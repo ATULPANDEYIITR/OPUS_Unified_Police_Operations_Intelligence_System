@@ -38,6 +38,17 @@
         </div>
         <p class="helper">Current resource counts from the local unit roster.</p>
       </article>
+      <article class="panel insight-panel" aria-labelledby="dispatch-distribution-title">
+        <div class="panel-heading"><div><p class="eyebrow">Dispatch mix</p><h2 id="dispatch-distribution-title">Dispatch pipeline</h2></div><span class="total-pill" id="dispatch-total">0 dispatches</span></div>
+        <div class="distribution-list" id="dispatch-distribution">
+          <div class="distribution-row" id="dispatch-distribution-assigned"><div class="distribution-meta"><span>Assigned</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-assigned" role="progressbar" aria-label="Assigned dispatches" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="dispatch-distribution-en_route"><div class="distribution-meta"><span>En route</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-en-route" role="progressbar" aria-label="Dispatches en route" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="dispatch-distribution-on_scene"><div class="distribution-meta"><span>On scene</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-on-scene" role="progressbar" aria-label="Dispatches on scene" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="dispatch-distribution-completed"><div class="distribution-meta"><span>Completed</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-completed" role="progressbar" aria-label="Completed dispatches" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="dispatch-distribution-cancelled"><div class="distribution-meta"><span>Cancelled</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-cancelled" role="progressbar" aria-label="Cancelled dispatches" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+        </div>
+        <p class="helper">All dispatch records, grouped by current lifecycle status.</p>
+      </article>
     </section>
     <div id="app-message" class="message" role="status" aria-live="polite" hidden></div>
     <section class="workspace-grid">

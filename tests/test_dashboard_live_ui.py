@@ -26,6 +26,7 @@ class OPUSLiveDashboardTests(unittest.TestCase):
     def test_incident_and_unit_distribution_panels_have_accessible_progress_bars(self):
         incident_states = ("reported", "acknowledged", "dispatched", "resolved", "closed")
         unit_states = ("available", "assigned", "out_of_service")
+        dispatch_states = ("assigned", "en_route", "on_scene", "completed", "cancelled")
         for state in incident_states:
             with self.subTest(group="incident", state=state):
                 self.assertIn(f'id="incident-distribution-{state}"', HTML)
@@ -33,6 +34,10 @@ class OPUSLiveDashboardTests(unittest.TestCase):
         for state in unit_states:
             with self.subTest(group="unit", state=state):
                 self.assertIn(f'id="unit-distribution-{state}"', HTML)
+                self.assertIn('role="progressbar"', HTML)
+        for state in dispatch_states:
+            with self.subTest(group="dispatch", state=state):
+                self.assertIn(f'id="dispatch-distribution-{state}"', HTML)
                 self.assertIn('role="progressbar"', HTML)
         self.assertIn('aria-valuemin="0"', HTML)
         self.assertIn('aria-valuenow="0"', HTML)
@@ -43,6 +48,8 @@ class OPUSLiveDashboardTests(unittest.TestCase):
         self.assertIn("bar.style.width = percentage.toFixed(1) + \"%\";", SCRIPT)
         self.assertIn('summary.incidents.closed', SCRIPT)
         self.assertIn('summary.units.out_of_service', SCRIPT)
+        for state in ("assigned", "en_route", "on_scene", "completed", "cancelled"):
+            self.assertIn(f'key:"{state}", count:summary.dispatches.{state}', SCRIPT)
 
     def test_auto_refresh_is_visibility_aware_and_does_not_poll_hidden_tabs(self):
         self.assertIn("const AUTO_REFRESH_INTERVAL_MS = 30000;", SCRIPT)

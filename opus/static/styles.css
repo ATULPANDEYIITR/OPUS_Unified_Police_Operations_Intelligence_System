@@ -144,7 +144,7 @@ tbody tr:hover td { background:rgba(82,119,174,.045); }
 .topbar-status[data-state="online"] .status-dot { background:#54dfa5; box-shadow:0 0 0 4px rgba(84,223,165,.15); }
 .topbar-status[data-state="offline"] .status-dot { background:#ff727e; box-shadow:0 0 0 4px rgba(255,114,126,.18); }
 .refresh-cadence { color:#c4d2e7; font-size:10px; white-space:nowrap; }
-.insight-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:16px 0; }
+.insight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:16px 0; }
 .insight-panel { min-width:0; }
 .insight-panel .panel-heading { margin-bottom:14px; }
 .total-pill { display:inline-flex; align-items:center; min-height:27px; border:1px solid #e6dbe5; border-radius:30px; padding:4px 10px; background:#faf3f7; color:#7c4566; font-size:10px; font-weight:800; white-space:nowrap; }
@@ -162,6 +162,9 @@ tbody tr:hover td { background:rgba(82,119,174,.045); }
 .bar-available { background:linear-gradient(90deg,#159b79,#77cda7); }
 .bar-assigned { background:linear-gradient(90deg,#4879c8,#82a9e9); }
 .bar-out-of-service { background:linear-gradient(90deg,#c4515d,#ee8e97); }
+.bar-en-route { background:linear-gradient(90deg,#4278bf,#73a7df); }
+.bar-on-scene { background:linear-gradient(90deg,#bb8845,#e4ba77); }
+.bar-cancelled { background:linear-gradient(90deg,#a14b5d,#d58b9a); }
 .insight-panel .helper { margin-top:13px; }
 :root[data-theme="dark"] .total-pill { border-color:#58405b; background:#30263a; color:#e1c4ef; }
 :root[data-theme="dark"] .distribution-track { background:#26354b; }
@@ -169,7 +172,8 @@ tbody tr:hover td { background:rgba(82,119,174,.045); }
 :root[data-theme="dark"] .distribution-count { color:#edf3ff; }
 :root[data-theme="dark"] .topbar-status #last-updated { color:#c0cce0; }
 @keyframes opus-pulse { 50% { box-shadow:0 0 0 7px rgba(255,195,107,.04); } }
-@media(max-width:900px) { .insight-grid { grid-template-columns:1fr; } }
+@media(max-width:1100px) { .insight-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) { .insight-grid { grid-template-columns:1fr; } }
 @media(max-width:680px) { .topbar-actions { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; } .topbar-status { display:flex; font-size:10px; } .refresh-cadence { display:none; } }
 @media(max-width:420px) { .topbar-status #last-updated,.topbar-status .sync-divider { display:none; } }
 @media(prefers-reduced-motion:reduce) { .distribution-bar { transition:none!important; } .topbar-status[data-state="syncing"] .status-dot { animation:none!important; } }

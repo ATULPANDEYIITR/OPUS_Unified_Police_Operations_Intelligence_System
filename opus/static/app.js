@@ -267,6 +267,13 @@ async function refreshWorkspace() {
       { key:"assigned", count:summary.units.assigned },
       { key:"out_of_service", count:summary.units.out_of_service },
     ], "unit-total", "units");
+    renderDistribution("dispatch", [
+      { key:"assigned", count:summary.dispatches.assigned },
+      { key:"en_route", count:summary.dispatches.en_route },
+      { key:"on_scene", count:summary.dispatches.on_scene },
+      { key:"completed", count:summary.dispatches.completed },
+      { key:"cancelled", count:summary.dispatches.cancelled },
+    ], "dispatch-total", "dispatches");
     const activeDispatchIncidentIds = new Set(
       dispatches.items
         .filter((dispatch) => ["assigned", "en_route", "on_scene"].includes(dispatch.status))
