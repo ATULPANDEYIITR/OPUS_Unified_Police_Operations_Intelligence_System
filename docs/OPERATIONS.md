@@ -26,7 +26,7 @@ status means the database should not be treated as verified.
 
 ## Create a verified backup
 
-    python -m opus.maintenance --db data/opus.sqlite3 backup ./backups/opus-2026-12-28.sqlite3
+    python -m opus.maintenance --db data/opus.sqlite3 backup ./backups/opus-2026-12-29.sqlite3
 
 The backup uses SQLite's online backup API. It writes a temporary file in the
 destination directory, checks the resulting database, compares table row
@@ -37,32 +37,63 @@ is explicitly supplied.
     python -m opus.maintenance --db data/opus.sqlite3 backup ./backups/opus-latest.sqlite3 --overwrite
 
 The utility requests restrictive file permissions where the operating system
-supports them. It does not encrypt backups, upload them, rotate them, or restore
-them automatically. Keep backups outside the Git working tree and protect them
-using operating-system access controls.
+supports them. It does not encrypt backups, upload them, or rotate them. Keep
+backups outside the Git working tree and protect them using operating-system
+access controls.
+
+## Restore a verified backup
+
+Restore a backup to a separate database path:
+
+    python -m opus.maintenance --db ./backups/opus-2026-12-29.sqlite3 restore ./recovery/opus-restored.sqlite3
+
+The restore operation:
+
+1. Opens the source backup in read-only mode.
+2. Checks SQLite integrity, foreign keys, schema version, required tables,
+   indexes, and audit triggers.
+3. Copies the source with SQLite's online backup API to a temporary file in
+   the destination directory.
+4. Verifies the copied database and compares its table row counts with the
+   source backup.
+5. Publishes the verified copy only after every check passes.
+
+The source backup is never modified. The destination is not overwritten unless
+the explicit --overwrite flag is supplied:
+
+    python -m opus.maintenance --db ./backups/opus-2026-12-29.sqlite3 restore ./recovery/opus-restored.sqlite3 --overwrite
+
+The destination must differ from the source and must not be a symbolic link.
+The utility requests restrictive file permissions where the operating system
+supports them. It does not restore in place, stop a running application, or
+replace the configured default database automatically.
 
 ## Recovery exercise
 
-1. Stop the local OPUS server before copying or moving database files manually.
-2. Run the integrity check against the candidate backup.
-3. Keep the original database untouched.
-4. To perform a recovery exercise, copy the verified backup to a separate
-   test path and point a local OPUS instance at that copy with --db.
-5. Confirm the synthetic records and workflows behave as expected before
-   treating the exercise as complete.
+1. Stop the local OPUS server.
+2. Select a candidate backup and run the read-only integrity check against it.
+3. Restore it to a new, separate path such as `./recovery/opus-restored.sqlite3`.
+4. Start a local OPUS instance against that restored copy:
 
-The project does not currently provide an in-place restore command. Manual
-recovery should be performed only against a separate test copy.
+       python -m opus --db ./recovery/opus-restored.sqlite3 --port 8081
+
+5. Confirm the synthetic records and workflows behave as expected.
+6. Keep the original database and source backup unchanged until the recovery
+   exercise has been reviewed.
+
+Do not point a live application at a destination while another process is
+writing to it. The restore command is a file-level recovery utility, not a
+zero-downtime database replacement mechanism.
 
 ## Safety and production limitations
 
 - Use synthetic, non-identifying records only.
-- The database and backups are plaintext.
+- The database, backups, and restored copies are plaintext.
 - A successful integrity check is not proof that a database is authentic,
   complete, or tamper-proof.
 - SQLite audit triggers protect against ordinary application updates and
   deletes, not an operator who can directly alter the database file.
-- Do not place database backups in source control.
+- Do not place database backups or restored databases in source control.
 - Do not expose the HTTP server or maintenance functions to a network.
 - Real operational use requires independent security and privacy review,
   authenticated access, least-privilege authorization, encryption and key

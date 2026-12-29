@@ -24,7 +24,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - Cursor-paginated incident register with status and severity filters.
-- Read-only SQLite integrity diagnostics and verified online backups.
+- Read-only SQLite integrity diagnostics, verified online backups, and verified backup recovery to a separate destination.
 - Paginated audit history with record filters and incident-specific event timelines.
 - Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
 - Machine-readable OpenAPI 3.1 contract covering all supported API routes.
@@ -147,10 +147,9 @@ Run an opt-in benchmark against a temporary database populated with synthetic in
 
 The command reports median and p95 query latency and verifies the severity pagination index is used. It does not establish production capacity or an operational service-level objective. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
-## Database maintenance
+## Database maintenance and recovery
 
-Check database integrity, schema compatibility, required indexes, and
-foreign-key consistency:
+Check database integrity, schema compatibility, required indexes, and foreign-key consistency:
 
     python -m opus.maintenance --db data/opus.sqlite3 check
 
@@ -158,10 +157,11 @@ Create an online backup and verify it before publishing the file:
 
     python -m opus.maintenance --db data/opus.sqlite3 backup ./backups/opus-backup.sqlite3
 
-Existing backup files are protected from overwrite unless the explicit
---overwrite option is supplied. Backups are plaintext, are not uploaded or
-encrypted, and must be kept outside the Git working tree. See
-[docs/OPERATIONS.md](docs/OPERATIONS.md).
+Restore a verified backup to a separate recovery database:
+
+    python -m opus.maintenance --db ./backups/opus-backup.sqlite3 restore ./recovery/opus-restored.sqlite3
+
+The restore command validates the source and the copied destination, compares row counts, and publishes the restored database only after verification. It never modifies the source backup. Existing destinations are protected unless `--overwrite` is explicitly supplied. Stop the application before replacing any database file that it may be using. Prefer a separate recovery path for exercises. Backups and restored databases are plaintext and must remain outside the Git working tree. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Tests and local verification
 
@@ -172,7 +172,7 @@ python -m compileall -q opus tests main.py
 python -m unittest discover -s tests -v
 ```
 
-The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, and loopback-only binding.
+The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
 
 ## Architecture
 
@@ -192,7 +192,7 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 - `opus/server.py`: local HTTP server, API routes, request limits, and security headers.
 - `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, paginated audit history, and audit writes.
 - `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
-- `opus/maintenance.py`: read-only database diagnostics and verified SQLite backups.
+- `opus/maintenance.py`: read-only database diagnostics, verified SQLite backups, and verified backup recovery.
 - `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
 - `docs/openapi.json`: OpenAPI 3.1 API contract.
 - `docs/SOFTWARE_INVENTORY.md`: runtime dependency inventory and dependency introduction policy.
