@@ -6,7 +6,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
+coverage.xml
+bandit-report.json
 
 # Local data and environment
 .env

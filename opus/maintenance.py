@@ -15,6 +15,21 @@ from typing import Any, TextIO
 from .store import SCHEMA_VERSION
 
 REQUIRED_TABLES = ("incidents", "units", "dispatches", "audit_events")
+
+# Identifiers cannot be bound as SQLite query parameters. Keep diagnostic SQL
+# literals in a fixed allowlist rather than interpolating table names.
+ROW_COUNT_QUERIES = {
+    "incidents": "SELECT COUNT(*) FROM incidents",
+    "units": "SELECT COUNT(*) FROM units",
+    "dispatches": "SELECT COUNT(*) FROM dispatches",
+    "audit_events": "SELECT COUNT(*) FROM audit_events",
+}
+INDEX_LIST_QUERIES = {
+    "incidents": "PRAGMA index_list('incidents')",
+    "dispatches": "PRAGMA index_list('dispatches')",
+    "audit_events": "PRAGMA index_list('audit_events')",
+}
+
 REQUIRED_INDEXES = {
     "incidents": ("idx_incidents_status_created", "idx_incidents_severity_created"),
     "dispatches": ("idx_dispatches_incident_created", "idx_dispatches_one_active_per_unit"),
@@ -59,14 +74,14 @@ def _inspect_connection(connection: sqlite3.Connection, path: Path) -> dict[str,
     for table in REQUIRED_TABLES:
         if table in table_names:
             row_counts[table] = int(
-                connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                connection.execute(ROW_COUNT_QUERIES[table]).fetchone()[0]
             )
 
     index_details: dict[str, dict[str, bool]] = {}
-    for table in REQUIRED_INDEXES:
+    for table, query in INDEX_LIST_QUERIES.items():
         if table not in table_names:
             continue
-        for row in connection.execute(f"PRAGMA index_list('{table}')").fetchall():
+        for row in connection.execute(query).fetchall():
             index_details[str(row["name"])] = {
                 "unique": bool(row["unique"]),
                 "partial": bool(row["partial"]),

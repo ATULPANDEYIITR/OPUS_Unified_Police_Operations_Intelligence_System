@@ -10,7 +10,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from opus.maintenance import create_backup, inspect_database, main, restore_backup
+from opus.maintenance import (
+    INDEX_LIST_QUERIES,
+    REQUIRED_INDEXES,
+    REQUIRED_TABLES,
+    ROW_COUNT_QUERIES,
+    create_backup,
+    inspect_database,
+    main,
+    restore_backup,
+)
 from opus.store import OPUSStore
 
 
@@ -33,6 +42,13 @@ class OPUSMaintenanceTests(unittest.TestCase):
             location="TEST-SECTOR-01",
         )
         self.store.create_unit(name="TEST-UNIT-01", unit_type="support")
+
+    def test_diagnostic_sql_uses_static_allowlisted_identifiers(self) -> None:
+        self.assertEqual(set(ROW_COUNT_QUERIES), set(REQUIRED_TABLES))
+        self.assertEqual(set(INDEX_LIST_QUERIES), set(REQUIRED_INDEXES))
+        for query in (*ROW_COUNT_QUERIES.values(), *INDEX_LIST_QUERIES.values()):
+            self.assertNotIn("{", query)
+            self.assertNotIn("}", query)
 
     def test_inspection_reports_schema_integrity_and_counts(self) -> None:
         self.create_records()
