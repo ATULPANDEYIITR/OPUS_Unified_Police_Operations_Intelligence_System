@@ -49,9 +49,9 @@ and agency acceptance controls remain release blockers.
 
 ## Latest verified CI result
 
-GitHub Actions run [#52444888546](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52444888546)
+GitHub Actions run [#52447875670](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52447875670)
 passed on Python 3.11, 3.12, and 3.13. Each job passed compilation,
-JavaScript/OpenAPI checks, Bandit, and all 88 tests. The combined
-statement/branch coverage for `opus/` was 85.1% in each job, exceeding the
+JavaScript/OpenAPI checks, Bandit, and all 108 tests. The combined
+statement/branch coverage for `opus/` was 85.5% in each job, exceeding the
 70% minimum. Bandit reported no findings at the configured medium-or-higher
 severity and confidence thresholds.
