@@ -40,6 +40,7 @@ class OPUSOpenAPITests(unittest.TestCase):
             "/api/units",
             "/api/units/{unitId}/status",
             "/api/dispatches",
+            "/api/dispatches/page",
             "/api/dispatches/{dispatchId}/status",
             "/api/audit",
             "/api/audit/page",

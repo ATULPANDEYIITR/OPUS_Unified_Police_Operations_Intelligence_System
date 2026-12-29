@@ -94,7 +94,7 @@ class OPUSStoreTests(unittest.TestCase):
             dispatch_indexes = connection.execute("PRAGMA index_list(dispatches)").fetchall()
             incident_indexes = connection.execute("PRAGMA index_list(incidents)").fetchall()
         active_index = next(index for index in dispatch_indexes if index[1] == "idx_dispatches_one_active_per_unit")
-        self.assertEqual(version, 3)
+        self.assertEqual(version, 4)
         self.assertEqual(active_index[2], 1, "active-unit index must be unique")
         self.assertEqual(active_index[4], 1, "active-unit index must be partial")
         self.assertIn("idx_incidents_severity_created", [index[1] for index in incident_indexes])
@@ -306,7 +306,7 @@ class OPUSStoreTests(unittest.TestCase):
         with sqlite3.connect(self.store.database_path) as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             indexes = connection.execute("PRAGMA index_list(incidents)").fetchall()
-        self.assertEqual(version, 3)
+        self.assertEqual(version, 4)
         self.assertIn("idx_incidents_severity_created", [index[1] for index in indexes])
 
 
@@ -351,6 +351,90 @@ class OPUSStoreTests(unittest.TestCase):
                 entity_id="00000000-0000-4000-8000-000000000000"
             )
 
+
+    def create_dispatch(self, index: int):
+        incident = self.create_incident(kind=f"Dispatch page event {index}")
+        self.store.update_incident_status(incident["id"], "acknowledged")
+        unit = self.create_unit(name=f"DISPATCH-PAGE-{index:02d}")
+        return self.store.create_dispatch(incident_id=incident["id"], unit_id=unit["id"])
+
+    def test_dispatch_cursor_pages_are_stable_and_non_overlapping(self):
+        for index in range(7):
+            self.create_dispatch(index)
+
+        expected = [item["id"] for item in self.store.list_dispatches()]
+        collected = []
+        cursor = None
+        while True:
+            page = self.store.list_dispatches_page(limit=2, cursor=cursor)
+            collected.extend(item["id"] for item in page["items"])
+            cursor = page["page"]["next_cursor"]
+            if cursor is None:
+                break
+
+        self.assertEqual(collected, expected)
+        self.assertEqual(len(collected), len(set(collected)))
+
+    def test_dispatch_pages_support_status_filter_and_cursor(self):
+        self.create_dispatch(1)
+        self.create_dispatch(2)
+        self.create_dispatch(3)
+        all_dispatches = self.store.list_dispatches()
+        for dispatch in all_dispatches[:2]:
+            self.store.update_dispatch_status(dispatch["id"], "en_route")
+
+        expected = [
+            dispatch["id"] for dispatch in self.store.list_dispatches()
+            if dispatch["status"] == "en_route"
+        ]
+        first_page = self.store.list_dispatches_page(status="en_route", limit=1)
+        second_page = self.store.list_dispatches_page(
+            status="en_route", limit=1, cursor=first_page["page"]["next_cursor"]
+        )
+
+        self.assertEqual([first_page["items"][0]["id"]], expected[:1])
+        self.assertEqual([second_page["items"][0]["id"]], expected[1:])
+        self.assertTrue(first_page["page"]["has_more"])
+        self.assertFalse(second_page["page"]["has_more"])
+
+    def test_dispatch_page_rejects_invalid_limits_status_and_cursor(self):
+        for invalid_limit in (0, 101, True, "25"):
+            with self.subTest(limit=invalid_limit), self.assertRaises(ValidationError):
+                self.store.list_dispatches_page(limit=invalid_limit)
+        with self.assertRaises(ValidationError):
+            self.store.list_dispatches_page(status="active")
+        with self.assertRaises(ValidationError):
+            self.store.list_dispatches_page(cursor="not-a-valid-cursor")
+
+    def test_dispatch_status_pagination_uses_its_composite_index(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            plan = connection.execute(
+                "EXPLAIN QUERY PLAN SELECT * FROM dispatches "
+                "WHERE status = ? ORDER BY created_at DESC, id DESC LIMIT ?",
+                ("assigned", 26),
+            ).fetchall()
+        details = [str(row[3]) for row in plan]
+        self.assertTrue(
+            any("idx_dispatches_status_created" in detail for detail in details),
+            details,
+        )
+
+    def test_schema_v3_is_migrated_with_dispatch_pagination_indexes(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            connection.execute("DROP INDEX idx_dispatches_created")
+            connection.execute("DROP INDEX idx_dispatches_status_created")
+            connection.execute("PRAGMA user_version = 3")
+
+        self.store.initialize()
+
+        with sqlite3.connect(self.store.database_path) as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            indexes = {
+                row[1] for row in connection.execute("PRAGMA index_list(dispatches)").fetchall()
+            }
+        self.assertEqual(version, 4)
+        self.assertIn("idx_dispatches_created", indexes)
+        self.assertIn("idx_dispatches_status_created", indexes)
 
     def test_severity_filtered_pagination_uses_the_severity_index(self):
         with sqlite3.connect(self.store.database_path) as connection:
