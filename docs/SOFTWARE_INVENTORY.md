@@ -65,3 +65,17 @@ penetration test.
 - No SBOM or lockfile is required while the project has no third-party runtime
   dependencies. If one is introduced, generate and verify an SBOM in CI.
 - This inventory does not attest to GitHub Actions or runner image integrity.
+
+## SQLite schema update
+
+The current development branch advances the SQLite schema to version 4.
+The upgrade adds two read indexes to the existing `dispatches` table:
+
+- `idx_dispatches_created` supports default chronological keyset pages.
+- `idx_dispatches_status_created` supports lifecycle-status-filtered pages.
+
+No tables, columns, or external database services are added. Initialization
+uses `CREATE INDEX IF NOT EXISTS`, so an existing version-3 database acquires
+the new indexes and advances its schema version without rewriting dispatch
+records. Read-only maintenance diagnostics include both indexes in the required
+schema inventory.

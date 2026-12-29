@@ -104,6 +104,11 @@ class OPUSDashboardAccessibilityTests(unittest.TestCase):
         self.assertEqual(unnamed, [])
         self.assertEqual(missing_type, [])
 
+    def test_dispatch_history_filter_and_pagination_are_accessible(self) -> None:
+        self.assertIn('id="dispatch-status-filter"', self.html)
+        self.assertIn('aria-label="Dispatch pages"', self.html)
+        self.assertIn('id="dispatch-page-indicator" aria-live="polite"', self.html)
+
     def test_table_headers_and_navigation_landmarks_are_named(self) -> None:
         self.assertGreater(len(self.inspector.table_headers), 0)
         self.assertTrue(all(header.get("scope") == "col" for header in self.inspector.table_headers))

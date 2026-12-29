@@ -32,7 +32,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 14 | CI | Coverage reporting without runtime dependencies | High | Planned |
 | 15 | CI | Security scanning suited to the standard-library stack | High | Planned |
 | 16 | Frontend | Accessibility checks for keyboard and screen-reader flows | Medium | Implemented |
-| 17 | API | Dispatch status and history filters | Medium | Planned |
+| 17 | API | Dispatch status and history filters | Medium | Implemented in dispatch-history branch |
 | 18 | Reporting | Aggregate operational reporting | Medium | Pending PR #1 |
 | 19 | Reporting | Safe CSV exports with formula neutralization | Medium | Pending PR #1 |
 | 20 | Data quality | Export consistency and redaction validation | Medium | Planned |
@@ -127,6 +127,14 @@ Scope: local-first synthetic-data workflow demonstrator
 - Run Bandit against application and repository scripts with medium severity and confidence floors.
 - Cache the pinned development tool installation in GitHub Actions.
 - Document local commands, scope, exclusions, and the limits of these automated checks.
+
+### Milestone K — Indexed dispatch history
+
+- Upgrade the SQLite schema to version 4 with chronological and status-filtered dispatch indexes.
+- Add stable cursor-based dispatch pagination with an allowlisted lifecycle-status filter.
+- Preserve the legacy dispatch-list endpoint and all human-directed dispatch state transitions.
+- Add an accessible dashboard status selector and previous/next page controls.
+- Extend OpenAPI, database diagnostics, schema migration tests, API tests, and query-plan regression checks.
 
 ## Recommended sequence
 

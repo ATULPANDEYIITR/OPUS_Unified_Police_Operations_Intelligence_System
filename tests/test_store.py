@@ -406,6 +406,19 @@ class OPUSStoreTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.store.list_dispatches_page(cursor="not-a-valid-cursor")
 
+    def test_dispatch_unfiltered_pagination_uses_its_created_index(self):
+        with sqlite3.connect(self.store.database_path) as connection:
+            plan = connection.execute(
+                "EXPLAIN QUERY PLAN SELECT * FROM dispatches "
+                "ORDER BY created_at DESC, id DESC LIMIT ?",
+                (26,),
+            ).fetchall()
+        details = [str(row[3]) for row in plan]
+        self.assertTrue(
+            any("idx_dispatches_created" in detail for detail in details),
+            details,
+        )
+
     def test_dispatch_status_pagination_uses_its_composite_index(self):
         with sqlite3.connect(self.store.database_path) as connection:
             plan = connection.execute(

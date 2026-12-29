@@ -2,6 +2,7 @@
 const byId = (id) => document.getElementById(id);
 const messageBox = byId("app-message");
 const incidentPagination = { cursors: [null], nextCursor: null };
+const dispatchPagination = { cursors: [null], nextCursor: null };
 const auditPagination = { cursors: [null], nextCursor: null };
 
 async function request(path, options = {}) {
@@ -134,6 +135,22 @@ async function refreshIncidentPage(activeDispatchIncidentIds) {
     "Page " + String(incidentPagination.cursors.length);
 }
 
+async function refreshDispatchPage() {
+  const parameters = new URLSearchParams({ limit: "25" });
+  const status = byId("dispatch-status-filter").value;
+  const cursor = dispatchPagination.cursors[dispatchPagination.cursors.length - 1];
+  if (status) parameters.set("status", status);
+  if (cursor) parameters.set("cursor", cursor);
+
+  const result = await request("/api/dispatches/page?" + parameters.toString());
+  renderDispatches(result.items);
+  dispatchPagination.nextCursor = result.page.next_cursor;
+  byId("dispatch-previous").disabled = dispatchPagination.cursors.length === 1;
+  byId("dispatch-next").disabled = !result.page.has_more;
+  byId("dispatch-page-indicator").textContent =
+    "Page " + String(dispatchPagination.cursors.length);
+}
+
 async function refreshAuditPage() {
   const parameters = new URLSearchParams({ limit: "25" });
   const cursor = auditPagination.cursors[auditPagination.cursors.length - 1];
@@ -167,7 +184,8 @@ async function refresh() {
       .map((dispatch) => dispatch.incident_id),
   );
   await refreshIncidentPage(activeDispatchIncidentIds);
-  renderUnits(units.items); renderDispatches(dispatches.items);
+  renderUnits(units.items);
+  await refreshDispatchPage();
   await refreshAuditPage();
   fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
     "Select acknowledged incident", (item) => item.kind + " · " + item.location);
@@ -221,8 +239,11 @@ async function changeUnitStatus(id, status) {
     { method:"PATCH", body:JSON.stringify({ status }) }), "Unit status updated to " + status + ".");
 }
 async function changeDispatchStatus(id, status) {
-  await runAction(() => request("/api/dispatches/" + encodeURIComponent(id) + "/status",
-    { method:"PATCH", body:JSON.stringify({ status }) }), "Dispatch status updated to " + status + ".");
+  await runAction(async () => {
+    await request("/api/dispatches/" + encodeURIComponent(id) + "/status",
+      { method:"PATCH", body:JSON.stringify({ status }) });
+    dispatchPagination.cursors = [null];
+  }, "Dispatch status updated to " + status + ".");
 }
 byId("incident-form").addEventListener("submit", async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form));
@@ -244,6 +265,7 @@ byId("dispatch-form").addEventListener("submit", async (event) => {
   await runFormAction(form, async () => {
     await request("/api/incidents/" + encodeURIComponent(data.incident_id) + "/dispatch",
       { method:"POST", body:JSON.stringify({ unit_id:data.unit_id, notes:data.notes }) });
+    dispatchPagination.cursors = [null];
     form.reset();
   }, "Unit assigned to incident.");
 });
@@ -256,6 +278,36 @@ byId("refresh-button").addEventListener("click", async () => {
   }
 });
 
+
+byId("dispatch-status-filter").addEventListener("change", async () => {
+  dispatchPagination.cursors = [null];
+  try {
+    await refreshDispatchPage();
+    showMessage("Dispatch status filter applied.");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+byId("dispatch-previous").addEventListener("click", async () => {
+  if (dispatchPagination.cursors.length <= 1) return;
+  const previous = dispatchPagination.cursors.pop();
+  try {
+    await refreshDispatchPage();
+  } catch (error) {
+    dispatchPagination.cursors.push(previous);
+    showMessage(error.message, true);
+  }
+});
+byId("dispatch-next").addEventListener("click", async () => {
+  if (!dispatchPagination.nextCursor) return;
+  dispatchPagination.cursors.push(dispatchPagination.nextCursor);
+  try {
+    await refreshDispatchPage();
+  } catch (error) {
+    dispatchPagination.cursors.pop();
+    showMessage(error.message, true);
+  }
+});
 
 byId("audit-filter-button").addEventListener("click", async () => {
   auditPagination.cursors = [null];

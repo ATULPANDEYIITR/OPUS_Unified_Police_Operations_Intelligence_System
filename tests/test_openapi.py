@@ -47,6 +47,19 @@ class OPUSOpenAPITests(unittest.TestCase):
         }
         self.assertEqual(set(self.spec["paths"]), expected)
 
+    def test_dispatch_history_page_documents_status_and_cursor_filters(self):
+        operation = self.spec["paths"]["/api/dispatches/page"]["get"]
+        parameters = {item["name"]: item for item in operation["parameters"]}
+        self.assertEqual(set(parameters), {"limit", "status", "cursor"})
+        self.assertEqual(
+            set(parameters["status"]["schema"]["enum"]),
+            {"assigned", "en_route", "on_scene", "completed", "cancelled"},
+        )
+        self.assertEqual(
+            operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"],
+            "#/components/schemas/DispatchPage",
+        )
+
     def test_every_operation_documents_request_correlation_header(self):
         for path, path_item in self.spec["paths"].items():
             for method, operation in path_item.items():

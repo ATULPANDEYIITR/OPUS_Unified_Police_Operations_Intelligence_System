@@ -62,7 +62,19 @@
     </section>
     <section class="lower-grid">
       <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Resource status</p><h2>Units</h2></div><span class="panel-index">05</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="unit-rows"><tr><td colspan="4" class="empty-state">No units registered.</td></tr></tbody></table></div></article>
-      <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Field activity</p><h2>Dispatches</h2></div><span class="panel-index">06</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Incident</th><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="dispatch-rows"><tr><td colspan="4" class="empty-state">No dispatches recorded.</td></tr></tbody></table></div></article>
+      <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Field activity</p><h2>Dispatch history</h2></div><span class="panel-index">06</span></div>
+        <div class="dispatch-toolbar">
+          <div class="dispatch-filters">
+            <label>Dispatch status<select id="dispatch-status-filter"><option value="">All statuses</option><option value="assigned">Assigned</option><option value="en_route">En route</option><option value="on_scene">On scene</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
+          </div>
+          <nav class="pagination-controls" aria-label="Dispatch pages">
+            <button class="button button-secondary" id="dispatch-previous" type="button" disabled>Previous</button>
+            <span id="dispatch-page-indicator" aria-live="polite">Page 1</span>
+            <button class="button button-secondary" id="dispatch-next" type="button" disabled>Next</button>
+          </nav>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Incident</th><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="dispatch-rows"><tr><td colspan="4" class="empty-state">No dispatches recorded.</td></tr></tbody></table></div>
+      </article>
     </section>
     <section class="panel audit-panel" id="audit-panel"><div class="panel-heading"><div><p class="eyebrow">Accountability</p><h2>Recent audit events</h2></div><span class="panel-index">07</span></div><div class="audit-toolbar">
         <div class="audit-filters">

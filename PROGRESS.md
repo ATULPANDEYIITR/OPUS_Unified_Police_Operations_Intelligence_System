@@ -119,3 +119,12 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Added Bandit CI analysis for `opus/` and `scripts/`, with medium severity and confidence thresholds.
 - Added pip caching keyed by `requirements-dev.txt`, local quality-gate instructions, and software inventory/roadmap/changelog updates.
 - GitHub Actions run [#52444888546](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52444888546) completed successfully on Python 3.11, 3.12, and 3.13. Each matrix job passed compilation, frontend JavaScript validation, OpenAPI JSON validation, Bandit, and all 88 tests. Branch-aware application coverage was 85.1% on each version, above the enforced 70% threshold. The static security scan passed with no findings at medium-or-higher severity and medium-or-higher confidence.
+
+## Follow-up milestone — indexed dispatch history (2026-12-29)
+
+- Development branch: `feat/opus-dispatch-history-20261229`, stacked on the quality-gates branch.
+- Upgraded the SQLite schema to version 4 and added indexes for chronological and status-filtered dispatch history.
+- Added `OPUSStore.list_dispatches_page()` and `GET /api/dispatches/page`, with status validation, stable keyset ordering, bounded limits, and opaque cursors. The existing dispatch list endpoint remains available.
+- Updated the dashboard with an accessible dispatch lifecycle filter and cursor navigation.
+- Extended OpenAPI, maintenance diagnostics, schema migration coverage, HTTP tests, query-plan tests, and dashboard accessibility checks.
+- Backend/API CI run [#52445643115](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52445643115) passed on Python 3.11, 3.12, and 3.13 with 95 tests per version and 85.4% branch-aware application coverage. The integrated dashboard commit will be validated in the subsequent run.

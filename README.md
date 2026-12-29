@@ -25,6 +25,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - Loopback-only HTTP API and mobile-responsive browser interface.
 - Strict JSON request decoding rejects duplicate object keys, non-standard or non-finite numbers, invalid Unicode scalar values, and pathological nesting.
 - Cursor-paginated incident register with status and severity filters.
+- Indexed dispatch history with lifecycle-status filtering and stable cursor pagination in the dashboard and API.
 - Read-only SQLite integrity diagnostics, verified online backups, and verified backup recovery to a separate destination.
 - Paginated audit history with record filters and incident-specific event timelines.
 - Per-request correlation identifiers and structured HTTP request logs that omit query strings and bodies.
@@ -107,7 +108,8 @@ All endpoints are served from the same local origin. Request bodies must be stri
 | `GET` | `/api/units` | List units; optional `?status=available` filter |
 | `POST` | `/api/units` | Register a unit |
 | `PATCH` | `/api/units/{id}/status` | Mark a non-assigned unit available or out of service |
-| `GET` | `/api/dispatches` | List dispatches |
+| `GET` | `/api/dispatches` | Legacy dispatch list, capped at 500 records |
+| `GET` | `/api/dispatches/page` | Cursor-paginated dispatch history; optional lifecycle status, limit (1–100), and opaque cursor |
 | `POST` | `/api/incidents/{id}/dispatch` | Assign an available unit to an acknowledged incident |
 | `PATCH` | `/api/dispatches/{id}/status` | Advance or cancel a dispatch |
 | `GET` | `/api/audit?limit=50` | Read recent audit events (1–500) |
@@ -181,7 +183,7 @@ standard-library-only. CI enforces a 70% combined statement/branch coverage
 threshold for the `opus` package and runs Bandit against application and
 repository scripts. See [docs/QUALITY_GATES.md](docs/QUALITY_GATES.md).
 
-The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, strict JSON decoding, duplicate-key and non-finite-number rejection, deep-nesting handling, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
+The tests cover dispatch history status filters and stable cursor pages, schema-v4 migration and dispatch index plans, domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, strict JSON decoding, duplicate-key and non-finite-number rejection, deep-nesting handling, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
 
 ## Architecture
 
@@ -199,7 +201,7 @@ Browser dashboard (vanilla HTML/CSS/JavaScript)
 ```
 
 - `opus/server.py`: local HTTP server, API routes, request limits, and security headers.
-- `opus/store.py`: SQLite schema, transactions, data access, dispatch integrity, paginated audit history, and audit writes.
+- `opus/store.py`: SQLite schema v4, transactions, indexed incident and dispatch pagination, data access, dispatch integrity, paginated audit history, and audit writes.
 - `opus/pagination.py`: validated opaque keyset-pagination cursors for incident and audit records.
 - `opus/maintenance.py`: read-only database diagnostics, verified SQLite backups, and verified backup recovery.
 - `docs/OBSERVABILITY.md`: request correlation, structured logging fields, and privacy boundaries.
