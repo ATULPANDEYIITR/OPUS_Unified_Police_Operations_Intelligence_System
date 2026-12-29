@@ -23,6 +23,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
+- Responsive dashboard with a persisted accessible light/dark theme and refreshed visual hierarchy.
 - Strict JSON request decoding rejects duplicate object keys, non-standard or non-finite numbers, invalid Unicode scalar values, and pathological nesting.
 - Cursor-paginated incident register with status and severity filters.
 - Indexed dispatch history with lifecycle-status filtering and stable cursor pagination in the dashboard and API.
@@ -34,6 +35,8 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - An opt-in synthetic SQLite pagination benchmark and automated index query-plan regression check.
 - Automated enforcement of the zero-third-party-runtime dependency policy.
 - No third-party Python runtime dependencies or external browser assets.
+
+See [docs/UI_UX_GUIDE.md](docs/UI_UX_GUIDE.md) for theme behavior, accessibility semantics, and interface guidance.
 
 ## Requirements
 

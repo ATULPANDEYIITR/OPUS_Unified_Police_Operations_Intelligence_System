@@ -104,6 +104,16 @@ class OPUSDashboardAccessibilityTests(unittest.TestCase):
         self.assertEqual(unnamed, [])
         self.assertEqual(missing_type, [])
 
+    def test_theme_toggle_has_accessible_name_and_persistent_preference_contract(self) -> None:
+        self.assertIn('id="theme-toggle"', self.html)
+        self.assertIn('aria-pressed="false"', self.html)
+        self.assertIn('aria-label="Switch to dark theme"', self.html)
+        script = (Path(__file__).resolve().parents[1] / "opus" / "static" / "app.js").read_text(encoding="utf-8")
+        stylesheet = (Path(__file__).resolve().parents[1] / "opus" / "static" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn('localStorage.getItem("opus-theme-preference")', script)
+        self.assertIn('localStorage.setItem(THEME_STORAGE_KEY, selected)', script)
+        self.assertIn(':root[data-theme="dark"]', stylesheet)
+
     def test_dispatch_history_filter_and_pagination_are_accessible(self) -> None:
         self.assertIn('id="dispatch-status-filter"', self.html)
         self.assertIn('aria-label="Dispatch pages"', self.html)

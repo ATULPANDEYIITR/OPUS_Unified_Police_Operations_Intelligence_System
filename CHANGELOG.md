@@ -6,6 +6,7 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
+- Vibrant responsive dashboard styling and an accessible light/dark theme switch with local preference persistence.
 - Indexed cursor-paginated dispatch history with lifecycle-status filtering, responsive dashboard navigation, and schema-v4 query indexes.
 - Pinned development-only coverage and Bandit tooling, a 70% branch-aware application coverage gate, and medium-severity static security analysis in CI.
 - Strict JSON ingress for API request objects, including duplicate-key rejection, finite-number enforcement, Unicode scalar validation, and safe handling of excessive nesting.

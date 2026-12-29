@@ -1,6 +1,39 @@
 "use strict";
 const byId = (id) => document.getElementById(id);
 const messageBox = byId("app-message");
+const THEME_STORAGE_KEY = "opus-theme-preference";
+
+function readThemePreference() {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return stored === "dark" || stored === "light" ? stored : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function applyTheme(theme, persist = false) {
+  const selected = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = selected;
+  const toggle = byId("theme-toggle");
+  const darkEnabled = selected === "dark";
+  toggle.setAttribute("aria-pressed", String(darkEnabled));
+  toggle.setAttribute("aria-label", darkEnabled ? "Switch to light theme" : "Switch to dark theme");
+  toggle.textContent = darkEnabled ? "Use light theme" : "Use dark theme";
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, selected);
+    } catch {
+      // Theme switching remains available when browser storage is restricted.
+    }
+  }
+}
+
+applyTheme(readThemePreference());
+byId("theme-toggle").addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme, true);
+});
 const incidentPagination = { cursors: [null], nextCursor: null };
 const dispatchPagination = { cursors: [null], nextCursor: null };
 const auditPagination = { cursors: [null], nextCursor: null };
