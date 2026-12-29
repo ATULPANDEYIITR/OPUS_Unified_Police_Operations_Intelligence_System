@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .errors import ConflictError, NotFoundError, OPUSException, PayloadTooLargeError, ValidationError
 from .store import OPUSStore
+from .json_input import decode_json_object
 
 LOGGER = logging.getLogger("opus")
 MAX_BODY_BYTES = 64 * 1024
@@ -93,11 +94,9 @@ class OPUSRequestHandler(BaseHTTPRequestHandler):
         if length > MAX_BODY_BYTES:
             raise PayloadTooLargeError(f"Request body must not exceed {MAX_BODY_BYTES} bytes.")
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise ValidationError("Request body must be valid UTF-8 JSON.") from exc
-        if not isinstance(payload, dict):
-            raise ValidationError("JSON request body must be an object.")
+            payload = decode_json_object(self.rfile.read(length))
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
         return payload
 
     def _handle_error(self, error: Exception) -> None:

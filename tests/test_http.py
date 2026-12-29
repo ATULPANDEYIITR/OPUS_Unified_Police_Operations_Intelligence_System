@@ -39,6 +39,19 @@ class OPUSHTTPTests(unittest.TestCase):
         except HTTPError as error:
             return error.code, error.headers, json.loads(error.read())
 
+    def call_raw_json(self, path, body):
+        request = Request(
+            self.base + path,
+            data=body,
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urlopen(request, timeout=5) as response:
+                return response.status, response.headers, json.loads(response.read())
+        except HTTPError as error:
+            return error.code, error.headers, json.loads(error.read())
+
     def test_health_and_security_headers(self):
         status, headers, body = self.call("/api/health")
         self.assertEqual(status, 200)
@@ -146,6 +159,24 @@ class OPUSHTTPTests(unittest.TestCase):
             self.assertIn("must not exceed", json.loads(error.read())["error"])
         else:
             self.fail("Oversized request unexpectedly succeeded")
+
+    def test_strict_json_ingress_rejects_ambiguous_and_pathological_bodies(self):
+        valid_fields = (
+            b'"severity":"low","description":"Generated strict JSON test.",'
+            b'"location":"TEST-STRICT-JSON"'
+        )
+        cases = [
+            b'{"kind":"First","kind":"Second",' + valid_fields + b"}",
+            b'{"kind":"Synthetic",' + valid_fields + b',"extra":NaN}',
+            b'{"kind":"Synthetic",' + valid_fields + b',"extra":1e9999}',
+            b'{"kind":"\\ud800",' + valid_fields + b"}",
+            b'{"extra":' + b"[" * 2000 + b"0" + b"]" * 2000 + b"}",
+        ]
+        for raw_body in cases:
+            with self.subTest(body_prefix=raw_body[:60]):
+                status, _, body = self.call_raw_json("/api/incidents", raw_body)
+                self.assertEqual(status, 400)
+                self.assertIn("valid strict UTF-8 JSON", body["error"])
 
     def test_remote_bind_is_rejected(self):
         with self.assertRaises(ValueError):

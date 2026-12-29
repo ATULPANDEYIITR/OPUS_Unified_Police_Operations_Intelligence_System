@@ -98,3 +98,15 @@ No local test execution is claimed. The attempted independent checkout could not
 - Agency/legal/privacy approvals before any operational deployment.
 
 OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does not establish production readiness.
+
+## Follow-up milestone — strict JSON ingress (2026-12-29)
+
+- Parent review boundary: PR #3 head `134b3543d588baf21e7fa390ce90428f114a8f1e`.
+- Development branch: `feat/opus-strict-json-ingress-20261229`.
+- Added `opus/json_input.py` to reject duplicate object member names, non-standard/non-finite numbers, floating-point overflow, malformed UTF-8, unpaired surrogate escapes, and excessive parser nesting.
+- Routed API request parsing through the strict decoder; parser failures are returned as controlled HTTP 400 validation responses.
+- Added isolated parser tests and HTTP integration regression cases. Added OpenAPI description, security policy, README, changelog, roadmap, and assessment updates.
+- Added the `feat/opus-*` pull-request base filter so stacked development PRs continue to execute the CI matrix.
+- Focused local validation of the new decoder: 11 tests passed; `compileall` passed for the isolated module and its tests.
+- Full-project local validation was not possible because the execution environment could not resolve `github.com` for a checkout. The full Python 3.11/3.12/3.13 GitHub Actions result for this branch must be checked before treating the milestone as validated.
+- No existing pull request was merged, closed, rebased, or modified.

@@ -5,7 +5,7 @@ OPUS is a local development demonstrator. Use synthetic, non-identifying records
 
 ## Current safeguards
 - HTTP binds only to loopback addresses.
-- The API rejects oversized and non-JSON request bodies.
+- The API rejects oversized and non-JSON request bodies; strict decoding also rejects duplicate object keys, non-standard/non-finite numbers, invalid Unicode scalar values, and pathological nesting.
 - Inputs are bounded and validated against explicit workflow states.
 - SQLite statements are parameterized and dispatch assignment is transactional.
 - Application audit events are append-only through database triggers.

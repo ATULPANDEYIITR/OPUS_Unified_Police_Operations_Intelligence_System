@@ -23,6 +23,7 @@ OPUS is a local-first demonstrator for incident intake, a basic operational unit
 - The dashboard preserves successful-write feedback when a subsequent data refresh fails.
 - SQLite storage, parameterized SQL, database constraints, a partial unique index preventing multiple active dispatches per unit, and append-only application audit entries.
 - Loopback-only HTTP API and mobile-responsive browser interface.
+- Strict JSON request decoding rejects duplicate object keys, non-standard or non-finite numbers, invalid Unicode scalar values, and pathological nesting.
 - Cursor-paginated incident register with status and severity filters.
 - Read-only SQLite integrity diagnostics, verified online backups, and verified backup recovery to a separate destination.
 - Paginated audit history with record filters and incident-specific event timelines.
@@ -93,7 +94,7 @@ All operational choices remain with the human operator. The dashboard is not a d
 
 ## HTTP API
 
-All endpoints are served from the same local origin. Request bodies must be JSON objects. The server rejects request bodies larger than 64 KiB. Responses include an X-Request-ID header for troubleshooting correlation.
+All endpoints are served from the same local origin. Request bodies must be strict UTF-8 JSON objects and must not exceed 64 KiB. Duplicate object member names, non-standard `NaN`/`Infinity` tokens, floating-point overflow, invalid Unicode scalar values, and parser-depth failures are rejected as HTTP 400 responses. Responses include an X-Request-ID header for troubleshooting correlation.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -172,7 +173,7 @@ python -m compileall -q opus tests main.py
 python -m unittest discover -s tests -v
 ```
 
-The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
+The tests cover domain validation (including Unicode control characters), state transitions, single- and multi-unit active-dispatch resolution guards, dispatch/resolution race handling, active-assignment database constraints and schema migration, dispatch lifecycle, duplicate units, SQL parameterization, append-only audit guards, concurrent unit assignment, HTTP headers, safe handling of unsupported methods and nested routes, API integration, oversized requests, strict JSON decoding, duplicate-key and non-finite-number rejection, deep-nesting handling, loopback-only binding, database integrity checks, verified backups, and verified backup recovery.
 
 ## Architecture
 

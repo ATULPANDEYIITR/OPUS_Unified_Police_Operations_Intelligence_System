@@ -21,6 +21,12 @@ class OPUSOpenAPITests(unittest.TestCase):
         )
         self.assertNotIn("securitySchemes", self.spec.get("components", {}))
 
+    def test_document_describes_strict_json_request_parsing(self):
+        description = self.spec["info"]["description"].lower()
+        self.assertIn("strict utf-8 json objects", description)
+        self.assertIn("duplicate object member names", description)
+        self.assertIn("non-finite numbers", description)
+
     def test_document_covers_all_supported_api_paths(self):
         expected = {
             "/api/health",
