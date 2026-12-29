@@ -45,6 +45,7 @@ Scope: local-first synthetic-data workflow demonstrator
 | 27 | Operations | Startup, shutdown, maintenance, and incident runbooks | Medium | Planned |
 | 28 | Governance | Independent production-readiness acceptance gates | High | Required before real data |
 | 29 | API security | Strict JSON object parsing and malformed-input regression coverage | High | Implemented in strict-ingress branch |
+| 30 | Frontend | Live lifecycle distributions, connection state, and visibility-aware refresh | Medium | Implemented in dispatch-history branch |
 
 ## Implemented milestones
 
@@ -135,6 +136,14 @@ Scope: local-first synthetic-data workflow demonstrator
 - Preserve the legacy dispatch-list endpoint and all human-directed dispatch state transitions.
 - Add an accessible dashboard status selector and previous/next page controls.
 - Extend OpenAPI, database diagnostics, schema migration tests, API tests, and query-plan regression checks.
+
+### Milestone L — Live dashboard summaries and refresh state
+
+- Display real aggregate incident lifecycle and unit availability distributions from `GET /api/summary`.
+- Expose syncing, connected, and unavailable states with a local last-updated timestamp.
+- Refresh at a bounded 30-second cadence while the page is visible and refresh when returning to the tab.
+- Coalesce overlapping refresh requests and queue a follow-up refresh after forced user or mutation refreshes.
+- Add static dashboard contract tests for live progress bars, connection semantics, and visibility-aware polling.
 
 ## Recommended sequence
 

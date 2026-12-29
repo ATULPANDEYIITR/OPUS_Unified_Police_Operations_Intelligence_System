@@ -128,3 +128,12 @@ OPUS remains a local-first, synthetic-data-only demonstrator. Passing CI does no
 - Updated the dashboard with an accessible dispatch lifecycle filter and cursor navigation.
 - Extended OpenAPI, maintenance diagnostics, schema migration coverage, HTTP tests, query-plan tests, and dashboard accessibility checks.
 - Backend/API CI run [#52445643115](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52445643115) passed on Python 3.11, 3.12, and 3.13 with 95 tests per version and 85.4% branch-aware application coverage. The integrated dashboard commit will be validated in the subsequent run.
+
+## Follow-up milestone — live dashboard summaries and refresh state (2026-12-29)
+
+- Added incident lifecycle and unit availability distribution panels backed by the existing aggregate summary API.
+- Added syncing, connected, and unavailable header states and a last-successful-refresh timestamp.
+- Added visibility-aware 30-second refresh, hidden-tab polling suppression, and coalescing for overlapping refresh requests.
+- Added progress-bar accessibility attributes and static dashboard behavior tests.
+- Added `docs/DASHBOARD_INTERACTION_MODEL.md` describing data sources, refresh behavior, and privacy boundaries.
+- The theme and visual refresh commit passed the full quality matrix on Python 3.11, 3.12, and 3.13 with 99 tests per version and 85.4% application coverage. The live-dashboard change is awaiting its own CI run.

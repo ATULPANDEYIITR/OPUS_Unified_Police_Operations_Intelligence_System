@@ -136,7 +136,17 @@ function showIncidentAudit(identifier) {
   byId("audit-entity-id").value = identifier;
   auditPagination.cursors = [null];
   byId("audit-panel").scrollIntoView({ behavior: "smooth", block: "start" });
-  refresh().catch((error) => showMessage(error.message, true));
+  const AUTO_REFRESH_INTERVAL_MS = 30000;
+
+window.setInterval(() => {
+  if (!document.hidden) refresh(false).catch(() => {});
+}, AUTO_REFRESH_INTERVAL_MS);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh(false).catch(() => {});
+});
+
+refresh().catch((error) => showMessage(error.message, true));
 }
 function renderAudit(items) {
   const body = byId("audit-rows"); body.replaceChildren();
@@ -202,28 +212,101 @@ async function refreshAuditPage() {
     "Page " + String(auditPagination.cursors.length);
 }
 
-async function refresh() {
-  const [summary, incidents, units, dispatches] = await Promise.all([
-    request("/api/summary"), request("/api/incidents"), request("/api/units"),
-    request("/api/dispatches"),
-  ]);
-  byId("metric-open").textContent = String(summary.incidents.reported + summary.incidents.acknowledged);
-  byId("metric-dispatched").textContent = String(summary.incidents.dispatched);
-  byId("metric-available").textContent = String(summary.units.available);
-  byId("metric-assigned").textContent = String(summary.units.assigned);
-  const activeDispatchIncidentIds = new Set(
-    dispatches.items
-      .filter((dispatch) => ["assigned", "en_route", "on_scene"].includes(dispatch.status))
-      .map((dispatch) => dispatch.incident_id),
-  );
-  await refreshIncidentPage(activeDispatchIncidentIds);
-  renderUnits(units.items);
-  await refreshDispatchPage();
-  await refreshAuditPage();
-  fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
-    "Select acknowledged incident", (item) => item.kind + " · " + item.location);
-  fillSelect(byId("dispatch-unit"), units.items.filter((item) => item.status === "available"),
-    "Select available unit", (item) => item.name + " · " + item.unit_type);
+function setConnectionState(state, updateTimestamp = false) {
+  const status = byId("connection-status");
+  status.dataset.state = state;
+  const labels = {
+    syncing: "Syncing local workspace",
+    online: "Local workspace connected",
+    offline: "Workspace unavailable",
+  };
+  byId("connection-label").textContent = labels[state] || labels.offline;
+  if (updateTimestamp) {
+    byId("last-updated").textContent = "Updated " + new Date().toLocaleTimeString([], {
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+    });
+  }
+}
+
+function renderDistribution(prefix, values, totalId, noun) {
+  const total = values.reduce((sum, item) => sum + item.count, 0);
+  byId(totalId).textContent = String(total) + " " + noun;
+  for (const item of values) {
+    const row = byId(prefix + "-distribution-" + item.key);
+    const bar = row.querySelector(".distribution-bar");
+    const count = row.querySelector(".distribution-count");
+    const percentage = total === 0 ? 0 : (item.count / total) * 100;
+    count.textContent = String(item.count);
+    bar.style.width = percentage.toFixed(1) + "%";
+    bar.setAttribute("aria-valuenow", String(item.count));
+    bar.setAttribute("aria-valuemax", String(total));
+    bar.setAttribute("aria-valuetext", String(item.count) + " of " + String(total));
+  }
+}
+
+async function refreshWorkspace() {
+  setConnectionState("syncing");
+  try {
+    const [summary, incidents, units, dispatches] = await Promise.all([
+      request("/api/summary"), request("/api/incidents"), request("/api/units"),
+      request("/api/dispatches"),
+    ]);
+    byId("metric-open").textContent = String(summary.incidents.reported + summary.incidents.acknowledged);
+    byId("metric-dispatched").textContent = String(summary.incidents.dispatched);
+    byId("metric-available").textContent = String(summary.units.available);
+    byId("metric-assigned").textContent = String(summary.units.assigned);
+    renderDistribution("incident", [
+      { key:"reported", count:summary.incidents.reported },
+      { key:"acknowledged", count:summary.incidents.acknowledged },
+      { key:"dispatched", count:summary.incidents.dispatched },
+      { key:"resolved", count:summary.incidents.resolved },
+      { key:"closed", count:summary.incidents.closed },
+    ], "incident-total", "records");
+    renderDistribution("unit", [
+      { key:"available", count:summary.units.available },
+      { key:"assigned", count:summary.units.assigned },
+      { key:"out_of_service", count:summary.units.out_of_service },
+    ], "unit-total", "units");
+    const activeDispatchIncidentIds = new Set(
+      dispatches.items
+        .filter((dispatch) => ["assigned", "en_route", "on_scene"].includes(dispatch.status))
+        .map((dispatch) => dispatch.incident_id),
+    );
+    await refreshIncidentPage(activeDispatchIncidentIds);
+    renderUnits(units.items);
+    await refreshDispatchPage();
+    await refreshAuditPage();
+    fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
+      "Select acknowledged incident", (item) => item.kind + " · " + item.location);
+    fillSelect(byId("dispatch-unit"), units.items.filter((item) => item.status === "available"),
+      "Select available unit", (item) => item.name + " · " + item.unit_type);
+    setConnectionState("online", true);
+  } catch (error) {
+    setConnectionState("offline");
+    throw error;
+  }
+}
+
+let refreshPromise = null;
+let refreshAgain = false;
+
+async function refresh(force = true) {
+  if (refreshPromise) {
+    if (force) refreshAgain = true;
+    return refreshPromise;
+  }
+  refreshPromise = (async () => {
+    do {
+      refreshAgain = false;
+      await refreshWorkspace();
+    } while (refreshAgain);
+  })();
+  const currentRefresh = refreshPromise;
+  try {
+    await currentRefresh;
+  } finally {
+    if (refreshPromise === currentRefresh) refreshPromise = null;
+  }
 }
 async function runAction(operation, successMessage) {
   try {

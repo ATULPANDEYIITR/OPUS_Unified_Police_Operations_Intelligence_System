@@ -1,0 +1,38 @@
+# Dashboard interaction and refresh model
+
+## Data sources
+
+The overview panels use the existing local API response from `GET /api/summary`.
+They display only aggregate counts for the known incident lifecycle states and
+unit availability states:
+
+- Incidents: reported, acknowledged, dispatched, resolved, and closed.
+- Units: available, assigned, and out of service.
+
+The dashboard does not derive operational priority, risk scores, response
+recommendations, or unit-selection suggestions from these counts. Bars are
+proportional visual summaries only.
+
+## Refresh behavior
+
+- Initial page load triggers a complete workspace refresh.
+- The refresh button and successful write actions request a forced refresh.
+- A background refresh runs every 30 seconds while the document is visible.
+- A visibility-change event refreshes the workspace when the user returns to
+  the tab.
+- Hidden tabs are not polled.
+- Concurrent background requests are reused. If a user or write action forces
+  a refresh during an active request, one follow-up refresh is queued after the
+  current pass finishes.
+- A successful refresh records a local browser time in the header.
+- Failed requests set the connection indicator to unavailable and retain the
+  last successful refresh time. A failed refresh never changes the timestamp
+  to imply success.
+
+## Privacy and deployment boundary
+
+Refresh requests use the same local origin and existing loopback-only API.
+There is no telemetry endpoint, analytics beacon, external monitoring
+integration, third-party script, or remote data transport. The page must remain
+a local-only synthetic-data demonstrator and must not be used for real
+operational or personal information.

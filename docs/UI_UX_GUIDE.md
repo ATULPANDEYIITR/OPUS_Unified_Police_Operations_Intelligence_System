@@ -27,6 +27,20 @@ The control is keyboard operable and exposes its current toggle state using
 `aria-pressed`. It also updates its accessible label to describe the action
 that will occur next.
 
+## Live workspace summaries
+
+The dashboard renders incident lifecycle and unit availability distributions
+from the current `GET /api/summary` response. Counts are aggregate database
+values; the bars are proportional visual aids, not scores, rankings, or
+predictions. Each bar exposes its current and maximum values through progress
+bar accessibility attributes.
+
+The header reports whether local API refreshes are syncing, connected, or
+unavailable, together with the last successful refresh time. The dashboard
+refreshes every 30 seconds while the tab is visible and refreshes when the
+user returns to it. Hidden tabs are not polled. Overlapping forced refreshes
+are coalesced into a single follow-up pass.
+
 ## Accessibility
 
 - Every form control has an associated visible label.

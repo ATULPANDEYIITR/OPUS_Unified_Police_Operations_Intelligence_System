@@ -7,7 +7,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header class="topbar"><div class="brand-mark" aria-hidden="true">O</div><div class="brand-copy"><p class="eyebrow">Unified Police Operations</p><h1>OPUS <span>Operations Console</span></h1></div><div class="topbar-actions"><div class="topbar-status"><span class="status-dot"></span> Local workspace</div><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">Use dark theme</button></div></header>
+  <header class="topbar"><div class="brand-mark" aria-hidden="true">O</div><div class="brand-copy"><p class="eyebrow">Unified Police Operations</p><h1>OPUS <span>Operations Console</span></h1></div><div class="topbar-actions"><div class="topbar-status" id="connection-status" data-state="syncing" role="status" aria-live="polite"><span class="status-dot"></span><span id="connection-label">Connecting to local workspace</span><span class="sync-divider" aria-hidden="true"></span><span id="last-updated">Not synced yet</span></div><span class="refresh-cadence" id="refresh-cadence">Auto refresh · 30s</span><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">Use dark theme</button></div></header>
   <main id="main-content" class="page-shell">
     <section class="notice" aria-label="Demo data warning"><strong>Demonstration environment</strong><span>Use synthetic information only. Do not enter names, personal data, case evidence, or live operational details.</span></section>
     <section class="intro-row"><div><p class="eyebrow">Situational overview</p><h2>Operations at a glance</h2><p class="muted">A human-directed workspace for incident recording and unit coordination.</p></div><button class="button button-secondary" id="refresh-button" type="button">Refresh data</button></section>
@@ -16,6 +16,28 @@
       <article class="metric-card"><span>Dispatched</span><strong id="metric-dispatched">0</strong><small>Human-assigned incidents</small></article>
       <article class="metric-card"><span>Available units</span><strong id="metric-available">0</strong><small>Ready for assignment</small></article>
       <article class="metric-card"><span>Units assigned</span><strong id="metric-assigned">0</strong><small>Active dispatches</small></article>
+    </section>
+    <section class="insight-grid" aria-label="Live operational distribution">
+      <article class="panel insight-panel" aria-labelledby="incident-distribution-title">
+        <div class="panel-heading"><div><p class="eyebrow">Record mix</p><h2 id="incident-distribution-title">Incident lifecycle</h2></div><span class="total-pill" id="incident-total">0 records</span></div>
+        <div class="distribution-list" id="incident-distribution">
+          <div class="distribution-row" id="incident-distribution-reported"><div class="distribution-meta"><span>Reported</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-reported" role="progressbar" aria-label="Reported incidents" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="incident-distribution-acknowledged"><div class="distribution-meta"><span>Acknowledged</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-acknowledged" role="progressbar" aria-label="Acknowledged incidents" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="incident-distribution-dispatched"><div class="distribution-meta"><span>Dispatched</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-dispatched" role="progressbar" aria-label="Dispatched incidents" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="incident-distribution-resolved"><div class="distribution-meta"><span>Resolved</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-resolved" role="progressbar" aria-label="Resolved incidents" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="incident-distribution-closed"><div class="distribution-meta"><span>Closed</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-closed" role="progressbar" aria-label="Closed incidents" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+        </div>
+        <p class="helper">Current record counts from the local incident register.</p>
+      </article>
+      <article class="panel insight-panel" aria-labelledby="unit-distribution-title">
+        <div class="panel-heading"><div><p class="eyebrow">Resource mix</p><h2 id="unit-distribution-title">Unit availability</h2></div><span class="total-pill" id="unit-total">0 units</span></div>
+        <div class="distribution-list" id="unit-distribution">
+          <div class="distribution-row" id="unit-distribution-available"><div class="distribution-meta"><span>Available</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-available" role="progressbar" aria-label="Available units" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="unit-distribution-assigned"><div class="distribution-meta"><span>Assigned</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-assigned" role="progressbar" aria-label="Assigned units" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+          <div class="distribution-row" id="unit-distribution-out_of_service"><div class="distribution-meta"><span>Out of service</span><strong class="distribution-count">0</strong></div><div class="distribution-track"><span class="distribution-bar bar-out-of-service" role="progressbar" aria-label="Units out of service" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span></div></div>
+        </div>
+        <p class="helper">Current resource counts from the local unit roster.</p>
+      </article>
     </section>
     <div id="app-message" class="message" role="status" aria-live="polite" hidden></div>
     <section class="workspace-grid">

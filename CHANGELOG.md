@@ -6,6 +6,7 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
+- Live dashboard lifecycle distributions, explicit connection/last-sync state, and visibility-aware 30-second data refresh.
 - Vibrant responsive dashboard styling and an accessible light/dark theme switch with local preference persistence.
 - Indexed cursor-paginated dispatch history with lifecycle-status filtering, responsive dashboard navigation, and schema-v4 query indexes.
 - Pinned development-only coverage and Bandit tooling, a 70% branch-aware application coverage gate, and medium-severity static security analysis in CI.
