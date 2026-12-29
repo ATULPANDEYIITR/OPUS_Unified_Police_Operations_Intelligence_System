@@ -58,8 +58,12 @@ The restore operation:
    source backup.
 5. Publishes the verified copy only after every check passes.
 
-The source backup is never modified. The destination is not overwritten unless
-the explicit --overwrite flag is supplied:
+The source backup is never modified. The result includes a SHA-256 digest of
+the published database file so operators can compare the artifact with a
+separately recorded digest. This checksum detects accidental byte changes; it
+does not prove who created the backup or protect against an attacker who can
+replace both the file and its recorded digest. The destination is not
+overwritten unless the explicit --overwrite flag is supplied:
 
     python -m opus.maintenance --db ./backups/opus-2026-12-29.sqlite3 restore ./recovery/opus-restored.sqlite3 --overwrite
 

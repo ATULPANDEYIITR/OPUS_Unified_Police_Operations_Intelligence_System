@@ -6,7 +6,7 @@ All notable changes to OPUS are documented here.
 
 ### Added
 
-- Verified SQLite backup recovery to a separate destination, with read-only source validation, destination integrity/schema checks, row-count comparison, atomic publication, and explicit overwrite protection.
+- Verified SQLite backup recovery to a separate destination, with read-only source validation, destination integrity/schema checks, row-count comparison, atomic publication, explicit overwrite protection, and SHA-256 artifact digests.
 - Read-only SQLite integrity diagnostics and verified online backup utility.
 - Stable cursor-based incident pagination with status and severity filters.
 - Responsive incident register page controls and JavaScript syntax validation in CI.

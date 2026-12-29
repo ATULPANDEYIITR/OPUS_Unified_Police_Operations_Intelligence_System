@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import sqlite3
@@ -63,6 +64,9 @@ class OPUSMaintenanceTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertTrue(destination.is_file())
         self.assertGreater(result["bytes"], 0)
+        self.assertEqual(
+            result["sha256"], hashlib.sha256(destination.read_bytes()).hexdigest()
+        )
         backup_report = inspect_database(destination)
         self.assertTrue(backup_report["ok"])
         self.assertEqual(
@@ -105,6 +109,9 @@ class OPUSMaintenanceTests(unittest.TestCase):
         result = restore_backup(backup, restored)
 
         self.assertTrue(result["ok"])
+        self.assertEqual(
+            result["sha256"], hashlib.sha256(restored.read_bytes()).hexdigest()
+        )
         self.assertEqual(result["restored_to"], str(restored.resolve()))
         self.assertTrue(inspect_database(restored)["ok"])
         self.assertEqual(

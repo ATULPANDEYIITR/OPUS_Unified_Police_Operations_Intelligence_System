@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -126,6 +127,15 @@ def inspect_database(database_path: str | Path) -> dict[str, Any]:
         connection.close()
 
 
+def _sha256_file(path: Path) -> str:
+    """Return a streaming SHA-256 digest for a completed database artifact."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source_file:
+        for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _publish_verified_database(
     source: Path,
     destination_path: str | Path,
@@ -191,6 +201,7 @@ def _publish_verified_database(
             "source": str(source),
             "destination": str(destination),
             "bytes": destination.stat().st_size,
+            "sha256": _sha256_file(destination),
             "schema_version": copied_report["schema_version"],
             "row_counts": copied_report["row_counts"],
             "integrity_check": copied_report["integrity_check"],

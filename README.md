@@ -161,7 +161,7 @@ Restore a verified backup to a separate recovery database:
 
     python -m opus.maintenance --db ./backups/opus-backup.sqlite3 restore ./recovery/opus-restored.sqlite3
 
-The restore command validates the source and the copied destination, compares row counts, and publishes the restored database only after verification. It never modifies the source backup. Existing destinations are protected unless `--overwrite` is explicitly supplied. Stop the application before replacing any database file that it may be using. Prefer a separate recovery path for exercises. Backups and restored databases are plaintext and must remain outside the Git working tree. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
+The restore command validates the source and the copied destination, compares row counts, and publishes the restored database only after verification. Backup and restore results include a SHA-256 digest of the published database artifact for independent byte-integrity comparison. A digest is not a digital signature or proof of authenticity. The restore command never modifies the source backup. Existing destinations are protected unless `--overwrite` is explicitly supplied. Stop the application before replacing any database file that it may be using. Prefer a separate recovery path for exercises. Backups and restored databases are plaintext and must remain outside the Git working tree. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Tests and local verification
 
