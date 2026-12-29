@@ -46,3 +46,12 @@ The existing OPUS boundary remains unchanged: synthetic data only, loopback
 binding only, and no real police/personal data or network exposure. The missing
 identity, authorization, encryption, independent audit, retention, privacy,
 and agency acceptance controls remain release blockers.
+
+## Latest verified CI result
+
+GitHub Actions run [#52444888546](https://github.com/ATULPANDEYIITR/OPUS_Unified_Police_Operations_Intelligence_System/actions/runs/52444888546)
+passed on Python 3.11, 3.12, and 3.13. Each job passed compilation,
+JavaScript/OpenAPI checks, Bandit, and all 88 tests. The combined
+statement/branch coverage for `opus/` was 85.1% in each job, exceeding the
+70% minimum. Bandit reported no findings at the configured medium-or-higher
+severity and confidence thresholds.
