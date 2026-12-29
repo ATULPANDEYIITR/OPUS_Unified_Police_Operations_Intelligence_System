@@ -94,7 +94,12 @@
       <div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Next action</th></tr></thead><tbody id="incident-rows"><tr><td colspan="5" class="empty-state">No incidents recorded.</td></tr></tbody></table></div>
     </section>
     <section class="lower-grid">
-      <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Resource status</p><h2>Units</h2></div><span class="panel-index">05</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="unit-rows"><tr><td colspan="4" class="empty-state">No units registered.</td></tr></tbody></table></div></article>
+      <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Resource status</p><h2>Units</h2></div><span class="panel-index">05</span></div>
+        <div class="unit-toolbar">
+          <label>Unit status<select id="unit-status-filter"><option value="">All units</option><option value="available">Available</option><option value="assigned">Assigned</option><option value="out_of_service">Out of service</option></select></label>
+          <span class="helper" id="unit-results" aria-live="polite">0 shown</span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="unit-rows"><tr><td colspan="4" class="empty-state">No units registered.</td></tr></tbody></table></div></article>
       <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Field activity</p><h2>Dispatch history</h2></div><span class="panel-index">06</span></div>
         <div class="dispatch-toolbar">
           <div class="dispatch-filters">

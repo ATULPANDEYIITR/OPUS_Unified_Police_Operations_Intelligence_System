@@ -37,6 +37,7 @@ byId("theme-toggle").addEventListener("click", () => {
 const incidentPagination = { cursors: [null], nextCursor: null };
 const dispatchPagination = { cursors: [null], nextCursor: null };
 const auditPagination = { cursors: [null], nextCursor: null };
+let currentUnits = [];
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -97,11 +98,19 @@ function renderIncidents(items, activeDispatchIncidentIds) {
     cell.append(actionButton("History", showIncidentAudit, incident.id));
   }
 }
+function visibleUnits() {
+  const status = byId("unit-status-filter").value;
+  return status ? currentUnits.filter((unit) => unit.status === status) : currentUnits;
+}
+
 function renderUnits(items) {
   const body = byId("unit-rows"); body.replaceChildren();
+  byId("unit-results").textContent = String(items.length) + " shown · up to 500 loaded";
   if (!items.length) {
     const row = body.insertRow(), cell = row.insertCell();
-    cell.colSpan = 4; cell.className = "empty-state"; cell.textContent = "No units registered."; return;
+    cell.colSpan = 4; cell.className = "empty-state";
+    cell.textContent = byId("unit-status-filter").value ? "No units match this status." : "No units registered.";
+    return;
   }
   for (const unit of items) {
     const row = body.insertRow();
@@ -280,7 +289,8 @@ async function refreshWorkspace() {
         .map((dispatch) => dispatch.incident_id),
     );
     await refreshIncidentPage(activeDispatchIncidentIds);
-    renderUnits(units.items);
+    currentUnits = units.items;
+    renderUnits(visibleUnits());
     await refreshDispatchPage();
     await refreshAuditPage();
     fillSelect(byId("dispatch-incident"), incidents.items.filter((item) => ["acknowledged", "dispatched"].includes(item.status)),
@@ -401,6 +411,10 @@ byId("refresh-button").addEventListener("click", async () => {
   }
 });
 
+
+byId("unit-status-filter").addEventListener("change", () => {
+  renderUnits(visibleUnits());
+});
 
 byId("dispatch-status-filter").addEventListener("change", async () => {
   dispatchPagination.cursors = [null];

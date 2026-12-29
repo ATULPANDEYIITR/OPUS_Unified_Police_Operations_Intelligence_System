@@ -51,6 +51,15 @@ class OPUSLiveDashboardTests(unittest.TestCase):
         for state in ("assigned", "en_route", "on_scene", "completed", "cancelled"):
             self.assertIn(f'key:"{state}", count:summary.dispatches.{state}', SCRIPT)
 
+    def test_unit_roster_filter_is_labeled_and_filters_current_records(self):
+        self.assertIn('id="unit-status-filter"', HTML)
+        self.assertIn('Unit status<select id="unit-status-filter"', HTML)
+        self.assertIn('id="unit-results" aria-live="polite"', HTML)
+        self.assertIn("function visibleUnits()", SCRIPT)
+        self.assertIn('currentUnits.filter((unit) => unit.status === status)', SCRIPT)
+        self.assertIn('byId("unit-status-filter").addEventListener("change"', SCRIPT)
+        self.assertIn("No units match this status.", SCRIPT)
+
     def test_auto_refresh_is_visibility_aware_and_does_not_poll_hidden_tabs(self):
         self.assertIn("const AUTO_REFRESH_INTERVAL_MS = 30000;", SCRIPT)
         self.assertIn("window.setInterval(", SCRIPT)

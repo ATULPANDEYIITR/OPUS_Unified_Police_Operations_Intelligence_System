@@ -44,6 +44,10 @@ input::placeholder,textarea::placeholder { color:#929bad; }
 .button-primary:hover { background:#961d2d; }
 .button-secondary { border-color:var(--line); background:#fff; color:var(--navy); }
 .dispatch-panel,.table-panel,.audit-panel { margin-top:16px; }
+.unit-toolbar { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:11px; }
+.unit-toolbar label { min-width:190px; }
+.unit-toolbar .helper { padding-bottom:8px; font-variant-numeric:tabular-nums; }
+:root[data-theme="dark"] .unit-toolbar label { color:#d5dfef; }
 .dispatch-form { display:grid; grid-template-columns:1.15fr 1fr 1.15fr auto; align-items:end; gap:12px; }
 .table-wrap { overflow-x:auto; }
 .incident-toolbar,.dispatch-toolbar,.audit-toolbar { display:flex; justify-content:space-between; align-items:end; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
